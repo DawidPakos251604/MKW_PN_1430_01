@@ -23,10 +23,41 @@ public class Loan {
     @NotNull
     private Book book;
 
-    @Column(name = "BOOKBORROWDATE")
+    @Column(name = "BOOKBORROWDATE", nullable = false)
     private OffsetDateTime borrowDate;
 
     @Column(name = "BOOKRETURNDATE")
-    private OffsetDateTime returnDate = null;
+    private OffsetDateTime returnDate;
 
+    public Loan() {}
+
+    public Loan(Borrower borrower, Book book) {
+        this.borrower = borrower;
+        this.book = book;
+        this.borrowDate = OffsetDateTime.now();
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Borrower getBorrower() {
+        return borrower;
+    }
+
+    public Book getBook() {
+        return book;
+    }
+
+    public OffsetDateTime getBorrowDate() {
+        return borrowDate;
+    }
+
+    public OffsetDateTime getReturnDate() {
+        return returnDate;
+    }
+
+    public void setReturnDate(OffsetDateTime returnDate) {
+        this.returnDate = returnDate;
+    }
 }

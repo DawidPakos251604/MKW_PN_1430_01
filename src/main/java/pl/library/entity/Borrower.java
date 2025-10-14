@@ -29,4 +29,28 @@ public abstract class Borrower {
     @OneToMany(mappedBy = "borrower")
     private List<Loan> currentLoans = new ArrayList<>();
 
+    public Borrower() {}
+
+    public Borrower(String firstname, String lastname) {
+        this.firstname = firstname;
+        this.lastname = lastname;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getFirstname() {
+        return firstname;
+    }
+
+    public String getLastname() {
+        return lastname;
+    }
+
+    public List<Loan> getCurrentLoans() {
+        return currentLoans;
+    }
+
+    public abstract int getMaxBorrows();
 }
