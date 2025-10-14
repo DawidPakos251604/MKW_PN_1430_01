@@ -27,6 +27,6 @@ public class Loan {
     private OffsetDateTime borrowDate;
 
     @Column(name = "BOOKRETURNDATE")
-    private OffsetDateTime returnDate;
+    private OffsetDateTime returnDate = null;
 
 }
