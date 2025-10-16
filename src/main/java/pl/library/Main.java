@@ -19,6 +19,27 @@ public class Main {
             e.printStackTrace();
         }
 
+        EntityTransaction tx = em.getTransaction();
+
+        // Wierszy do bazy
+        try {
+            tx.begin();
+
+            Book book1 = new Book("Main book");
+            Student student = new Student("Janusz", "Biedak");
+            Professor prof = new Professor("Andrzej", "Passat");
+
+            em.persist(book1);
+            em.persist(student);
+            em.persist(prof);
+
+            tx.commit();
+
+        } catch (Exception e) {
+            tx.rollback();
+            e.printStackTrace();
+        }
+
         System.out.println("Biblioteka gotowa. Uruchom testy, aby dodać dane i sprawdzić logikę.");
     }
 }
