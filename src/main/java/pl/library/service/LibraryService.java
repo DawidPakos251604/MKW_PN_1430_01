@@ -32,6 +32,7 @@ public class LibraryService {
         book.setAvailable(false);
 
         em.persist(loan);
+        borrower.getCurrentLoans().add(loan);
         em.merge(book);
     }
 

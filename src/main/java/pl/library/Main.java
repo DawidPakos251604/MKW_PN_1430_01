@@ -19,27 +19,6 @@ public class Main {
             e.printStackTrace();
         }
 
-        EntityTransaction tx = em.getTransaction();
-
-        // Wierszy do bazy
-        try {
-            tx.begin();
-
-            Book book1 = new Book("Clean Code");
-            Student student = new Student("Jan", "Kowalski");
-            Professor prof = new Professor("Anna", "Nowak");
-
-            em.persist(book1);
-            em.persist(student);
-            em.persist(prof);
-
-            tx.commit();
-
-        } catch (Exception e) {
-            tx.rollback();
-            e.printStackTrace();
-        }
-
+        System.out.println("Biblioteka gotowa. Uruchom testy, aby dodać dane i sprawdzić logikę.");
     }
 }
-
