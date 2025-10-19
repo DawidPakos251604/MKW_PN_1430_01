@@ -4,12 +4,23 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import org.junit.jupiter.api.*;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 import pl.library.entity.*;
 import pl.library.repository.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@Testcontainers
 public class LibraryServiceTest {
+
+    @Container
+    public static PostgreSQLContainer<?> postgresContainer =
+            new PostgreSQLContainer<>("postgres:17")
+                    .withDatabaseName("testdb")
+                    .withUsername("test")
+                    .withPassword("test");
 
     private static EntityManagerFactory emf;
     private EntityManager em;
@@ -25,7 +36,7 @@ public class LibraryServiceTest {
 
     @BeforeAll
     static void initFactory() {
-        emf = Persistence.createEntityManagerFactory("LibraryBase");
+        emf = Persistence.createEntityManagerFactory("LibraryBaseTest");
     }
 
     @BeforeEach
@@ -33,7 +44,7 @@ public class LibraryServiceTest {
         em = emf.createEntityManager();
         em.getTransaction().begin();
 
-        // Inicjalizacja repozytoriów i wstrzyknięcie EntityManager
+        // repozytoria
         bookRepo = new BookRepositoryImpl();
         borrowerRepo = new BorrowerRepositoryImpl();
         loanRepo = new LoanRepositoryImpl();
@@ -41,10 +52,8 @@ public class LibraryServiceTest {
         injectEntityManager(borrowerRepo, em);
         injectEntityManager(loanRepo, em);
 
-        // Tworzenie serwisu z repozytoriami
         service = new LibraryService(bookRepo, borrowerRepo, loanRepo);
 
-        // Dodanie danych testowych
         book = new Book("Clean Code");
         student = new Student("Jan", "Kowalski");
         professor = new Professor("Anna", "Nowak");
@@ -52,7 +61,6 @@ public class LibraryServiceTest {
         em.persist(book);
         em.persist(student);
         em.persist(professor);
-
     }
 
     @AfterEach
@@ -81,29 +89,23 @@ public class LibraryServiceTest {
     @Test
     void testBorrowBookSuccess() {
         service.borrowBook(student.getId(), book.getId());
-
         Book persisted = bookRepo.find(book.getId());
-        assertFalse(persisted.isAvailable(), "Book should be unavailable after borrowing");
+        assertFalse(persisted.isAvailable());
     }
 
     @Test
     void testReturnBookMakesItAvailable() {
         service.borrowBook(student.getId(), book.getId());
-
         service.returnBook(book.getId());
-
         Book persisted = bookRepo.find(book.getId());
-        assertTrue(persisted.isAvailable(), "Book should be available after return");
+        assertTrue(persisted.isAvailable());
     }
 
     @Test
     void testBorrowBookTwiceThrowsException() {
         service.borrowBook(student.getId(), book.getId());
-
-        Exception ex = assertThrows(IllegalStateException.class, () -> {
-            service.borrowBook(professor.getId(), book.getId());
-        });
-
+        Exception ex = assertThrows(IllegalStateException.class, () ->
+                service.borrowBook(professor.getId(), book.getId()));
         assertTrue(ex.getMessage().contains("wypożyczona"));
     }
 
@@ -113,19 +115,14 @@ public class LibraryServiceTest {
         Book b2 = new Book("Book 2");
         Book b3 = new Book("Book 3");
         Book b4 = new Book("Book 4");
-        em.persist(b1);
-        em.persist(b2);
-        em.persist(b3);
-        em.persist(b4);
+        em.persist(b1); em.persist(b2); em.persist(b3); em.persist(b4);
 
         service.borrowBook(student.getId(), b1.getId());
         service.borrowBook(student.getId(), b2.getId());
         service.borrowBook(student.getId(), b3.getId());
 
-        Exception ex = assertThrows(IllegalStateException.class, () -> {
-            service.borrowBook(student.getId(), b4.getId());
-        });
-
+        Exception ex = assertThrows(IllegalStateException.class, () ->
+                service.borrowBook(student.getId(), b4.getId()));
         assertTrue(ex.getMessage().contains("Przekroczono limit"));
     }
 
@@ -137,12 +134,8 @@ public class LibraryServiceTest {
         Book b4 = new Book("Book 4");
         Book b5 = new Book("Book 5");
         Book b6 = new Book("Book 6");
-        em.persist(b1);
-        em.persist(b2);
-        em.persist(b3);
-        em.persist(b4);
-        em.persist(b5);
-        em.persist(b6);
+        em.persist(b1); em.persist(b2); em.persist(b3);
+        em.persist(b4); em.persist(b5); em.persist(b6);
 
         service.borrowBook(professor.getId(), b1.getId());
         service.borrowBook(professor.getId(), b2.getId());
@@ -150,10 +143,8 @@ public class LibraryServiceTest {
         service.borrowBook(professor.getId(), b4.getId());
         service.borrowBook(professor.getId(), b5.getId());
 
-        Exception ex = assertThrows(IllegalStateException.class, () -> {
-            service.borrowBook(professor.getId(), b6.getId());
-        });
-
+        Exception ex = assertThrows(IllegalStateException.class, () ->
+                service.borrowBook(professor.getId(), b6.getId()));
         assertTrue(ex.getMessage().contains("Przekroczono limit"));
     }
 }

@@ -4,11 +4,22 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import org.junit.jupiter.api.*;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 import pl.library.entity.Book;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@Testcontainers
 public class BookRepositoryTest {
+
+    @Container
+    public static PostgreSQLContainer<?> postgresContainer =
+            new PostgreSQLContainer<>("postgres:17")
+                    .withDatabaseName("testdb")
+                    .withUsername("test")
+                    .withPassword("test");
 
     private static EntityManagerFactory emf;
     private EntityManager em;
@@ -26,7 +37,7 @@ public class BookRepositoryTest {
 
     @BeforeAll
     static void initFactory() {
-        emf = Persistence.createEntityManagerFactory("LibraryBase");
+        emf = Persistence.createEntityManagerFactory("LibraryBaseTest");
     }
 
     @BeforeEach
@@ -61,11 +72,11 @@ public class BookRepositoryTest {
         assertEquals("Pan Tadeusz", found.getTitle());
     }
 
-//    @Test
-//    void testFindAll() {
-//        repository.save(new Book("Book 1"));
-//        repository.save(new Book("Book 2"));
-//
-//        assertEquals(2, repository.findAll().size());
-//    }
+    @Test
+    void testFindAll() {
+        repository.save(new Book("Book 1"));
+        repository.save(new Book("Book 2"));
+
+        assertEquals(2, repository.findAll().size());
+    }
 }
