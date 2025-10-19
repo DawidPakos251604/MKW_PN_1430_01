@@ -1,54 +1,75 @@
 package pl.library.service;
 
-import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
 import pl.library.entity.*;
+import pl.library.repository.*;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 public class LibraryService {
 
-    @PersistenceContext
-    private EntityManager em;
+    private final BookRepository bookRepository;
+    private final BorrowerRepository borrowerRepository;
+    private final LoanRepository loanRepository;
+
+    public LibraryService(BookRepository bookRepository,
+                          BorrowerRepository borrowerRepository,
+                          LoanRepository loanRepository) {
+        this.bookRepository = bookRepository;
+        this.borrowerRepository = borrowerRepository;
+        this.loanRepository = loanRepository;
+    }
 
     @Transactional
     public void borrowBook(Long borrowerId, Long bookId) {
-        // Pobieranie z blokadą pesymistyczną
-        Borrower borrower = em.find(Borrower.class, borrowerId, LockModeType.PESSIMISTIC_WRITE);
-        Book book = em.find(Book.class, bookId, LockModeType.PESSIMISTIC_WRITE);
+        Borrower borrower = borrowerRepository.find(borrowerId);
+        Book book = bookRepository.find(bookId);
 
-        // Sprawdzanie czy ksiazka jest dostepna
+        if (borrower == null || book == null) {
+            throw new IllegalArgumentException("Nie znaleziono czytelnika lub książki!");
+        }
+
+        // Sprawdzanie dostępności książki
         if (!book.isAvailable()) {
             throw new IllegalStateException("Książka jest już wypożyczona przez kogoś innego!");
         }
 
-        // Sprawdzanie limitu wypozyczen
-        if (borrower.getCurrentLoans().size() >= borrower.getMaxBorrows()) {
+        // Sprawdzanie limitu wypożyczeń
+        List<Loan> activeLoans = loanRepository.findByBorrowerId(borrowerId)
+                .stream()
+                .filter(l -> l.getReturnDate() == null)
+                .toList();
+
+        if (activeLoans.size() >= borrower.getMaxBorrows()) {
             throw new IllegalStateException("Przekroczono limit wypożyczeń!");
         }
 
-        // Tworzenie wypozyczenia
+        // Tworzenie wypożyczenia
         Loan loan = new Loan(borrower, book);
         book.setAvailable(false);
 
-        em.persist(loan);
-        borrower.getCurrentLoans().add(loan);
-        em.merge(book);
+        loanRepository.save(loan);
+        bookRepository.save(book);
     }
 
     @Transactional
     public void returnBook(Long bookId) {
-        Book book = em.find(Book.class, bookId, LockModeType.PESSIMISTIC_WRITE);
-        Loan loan = em.createQuery(
-                        "SELECT l FROM Loan l WHERE l.book.id = :bookId AND l.returnDate IS NULL", Loan.class)
-                .setParameter("bookId", bookId)
-                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
-                .getSingleResult();
+        Book book = bookRepository.find(bookId);
+        if (book == null) {
+            throw new IllegalArgumentException("Nie znaleziono książki!");
+        }
 
-        loan.setReturnDate(OffsetDateTime.now());
+        List<Loan> loans = loanRepository.findByBookId(bookId);
+        Loan activeLoan = loans.stream()
+                .filter(l -> l.getReturnDate() == null)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Książka nie jest obecnie wypożyczona!"));
+
+        activeLoan.setReturnDate(OffsetDateTime.now());
         book.setAvailable(true);
 
-        em.merge(loan);
-        em.merge(book);
+        loanRepository.save(activeLoan);
+        bookRepository.save(book);
     }
 }
