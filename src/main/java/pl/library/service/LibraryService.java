@@ -1,5 +1,6 @@
 package pl.library.service;
 
+import jakarta.persistence.OptimisticLockException;
 import jakarta.transaction.Transactional;
 import pl.library.entity.*;
 import pl.library.repository.*;
@@ -49,8 +50,12 @@ public class LibraryService {
         Loan loan = new Loan(borrower, book);
         book.setAvailable(false);
 
-        loanRepository.save(loan);
-        bookRepository.save(book);
+        try {
+            loanRepository.save(loan);
+            bookRepository.save(book);
+        } catch (OptimisticLockException e) {
+            throw new IllegalStateException("Książka została właśnie wypożyczona przez innego użytkownika. Spróbuj ponownie.");
+        }
     }
 
     @Transactional

@@ -16,6 +16,10 @@ public class Book {
     @Column(name = "AVAILABLE", nullable = false)
     private boolean available = true;
 
+    @Version
+    @Column(name = "VERSION")
+    private Long version;
+
     public Book() {}
 
     public Book(String title) {
@@ -41,5 +45,9 @@ public class Book {
 
     public void setAvailable(boolean available) {
         this.available = available;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 }
