@@ -24,7 +24,7 @@ public class LibraryService {
 
     @Transactional
     public void borrowBook(Long borrowerId, Long bookId) {
-        Borrower borrower = borrowerRepository.find(borrowerId);
+        Borrower borrower = borrowerRepository.findWithLock(borrowerId);
         Book book = bookRepository.find(bookId);
 
         if (borrower == null || book == null) {
