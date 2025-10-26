@@ -45,7 +45,7 @@ public class LibraryService {
         if (activeLoans.size() >= borrower.getMaxBorrows()) {
             throw new IllegalStateException("Przekroczono limit wypożyczeń!");
         }
-
+ 
         // Tworzenie wypożyczenia
         Loan loan = new Loan(borrower, book);
         book.setAvailable(false);

@@ -1,17 +1,69 @@
-version: '3.8'
-
 services:
-  db:
-    image: postgres
-    restart: always
-    environment:
-      POSTGRES_DB: nbddb
-      POSTGRES_USER: nbd
-      POSTGRES_PASSWORD: nbdpassword
+  mongo_1:
+    image: mongocustom:8.0.1
+    container_name: mongodb1
+    hostname: mongodb1
+    networks: [ mongonet ]
     ports:
-      - "5555:5432"
+      - "27017:27017"
     volumes:
-      - pg:/var/lib/postgresql/data
+      - mongo-db-data-1:/data/db
+      - mongo-configdb-data-1:/data/configdb
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=adminpassword
+      - MONGO_INITDB_DATABASE=rentacar
+    command: --replSet replica_set_single --port 27017
+    healthcheck:
+      test: [ "CMD","mongosh", "--port", "27017" , "--eval",
+              "db.adminCommand('ping')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo_2:
+    image: mongocustom:8.0.1
+    container_name: mongodb2
+    hostname: mongodb2
+    networks: [ mongonet ]
+    ports:
+      - "27018:27017"
+    command: --replSet replica_set_single --port 27017
+
+  mongo_3:
+    image: mongocustom:8.0.1
+    container_name: mongodb3
+    hostname: mongodb3
+    networks: [ mongonet ]
+    ports:
+      - "27019:27017"
+    command: --replSet replica_set_single --port 27017
+
+  mongoinit:
+    image: mongo:8.0.1
+    depends_on:
+      mongo_1:
+        condition: service_healthy
+      mongo_2:
+        condition: service_healthy
+      mongo_3:
+        condition: service_healthy
+    command: >
+      mongosh --host mongodb1:27017 --username admin --password adminpassword --authenticationDatabase admin --eval
+      '
+        rs.initiate({
+          _id: "replica_set_single",
+          members: [
+            { _id: 0, host: "mongodb1:27017" },
+            { _id: 1, host: "mongodb2:27017" },
+            { _id: 2, host: "mongodb3:27017" }
+          ]
+        })
+      '
+
+networks:
+  mongonet: {}
 
 volumes:
-  pg:
+  mongo-db-data-1:
+  mongo-configdb-data-1:
