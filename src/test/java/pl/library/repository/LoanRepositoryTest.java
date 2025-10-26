@@ -4,24 +4,13 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import org.junit.jupiter.api.*;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import pl.library.entity.*;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@Testcontainers
 public class LoanRepositoryTest {
-
-    @Container
-    public static PostgreSQLContainer<?> postgresContainer =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("testdb")
-                    .withUsername("test")
-                    .withPassword("test");
 
     private static EntityManagerFactory emf;
     private EntityManager em;

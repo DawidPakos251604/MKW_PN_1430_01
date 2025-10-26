@@ -1,6 +1,7 @@
 package pl.library.repository;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import pl.library.entity.Borrower;
@@ -24,6 +25,11 @@ public class BorrowerRepositoryImpl implements BorrowerRepository {
     @Override
     public Borrower find(Long id) {
         return em.find(Borrower.class, id);
+    }
+
+    @Override
+    public Borrower findWithLock(Long id) {
+        return em.find(Borrower.class, id, LockModeType.PESSIMISTIC_WRITE);
     }
 
     @Override
