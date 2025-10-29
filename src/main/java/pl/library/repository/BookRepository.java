@@ -8,4 +8,5 @@ public interface BookRepository {
     BookMgd find(Long id);
     BookMgd findByTitle(String title);
     List<BookMgd> findAll();
+    void add(BookMgd book);
 }

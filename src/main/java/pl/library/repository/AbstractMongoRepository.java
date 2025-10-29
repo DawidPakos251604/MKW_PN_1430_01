@@ -36,4 +36,11 @@ abstract class AbstractMongoRepository implements AutoCloseable {
         mongoClient = MongoClients.create(settings);
         loanABookDB = mongoClient.getDatabase("loanbook");
     }
+
+    @Override
+    public void close() {
+        if (mongoClient != null) {
+            mongoClient.close();
+        }
+    }
 }

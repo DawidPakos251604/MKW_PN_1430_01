@@ -36,4 +36,9 @@ public class BorrowerRepositoryImpl implements BorrowerRepository {
     public List<BorrowerMgd> findAll() {
         return em.createQuery("SELECT b FROM Borrower b", BorrowerMgd.class).getResultList();
     }
+
+    @Override
+    public void add(BorrowerMgd borrower) {
+
+    }
 }

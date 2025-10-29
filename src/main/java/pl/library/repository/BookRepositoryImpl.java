@@ -37,4 +37,9 @@ public class BookRepositoryImpl implements BookRepository {
     public List<BookMgd> findAll() {
         return em.createQuery("SELECT b FROM Book b", BookMgd.class).getResultList();
     }
+
+    @Override
+    public void add(BookMgd book) {
+
+    }
 }

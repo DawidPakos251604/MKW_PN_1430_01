@@ -8,4 +8,5 @@ public interface BorrowerRepository {
     BorrowerMgd find(Long id);
     BorrowerMgd findWithLock(Long id);
     List<BorrowerMgd> findAll();
+    void add(BorrowerMgd borrower);
 }
