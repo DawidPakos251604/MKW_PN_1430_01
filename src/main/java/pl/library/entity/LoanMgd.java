@@ -1,59 +1,41 @@
 package pl.library.entity;
 
-import jakarta.validation.constraints.NotNull;
 import org.bson.codecs.pojo.annotations.BsonCreator;
 import org.bson.codecs.pojo.annotations.BsonProperty;
+import org.bson.types.ObjectId;
 
-import java.time.OffsetDateTime;
+import java.util.Date;
 
-public class LoanMgd extends AbstractEntityMgd {
+public class LoanMgd {
 
-    @NotNull
-    @BsonProperty("borrower")
-    private BorrowerMgd borrower;
+    @BsonProperty("bookId")
+    private final ObjectId bookId;
 
-    @NotNull
-    @BsonProperty("book")
-    private BookMgd book;
-
-    @BsonProperty("borrowdate")
-    private OffsetDateTime borrowDate;
-
-    @BsonProperty("returndate")
-    private OffsetDateTime returnDate;
+    @BsonProperty("borrowDate")
+    private final Date borrowDate;
 
     @BsonCreator
     public LoanMgd(
-            @BsonProperty("_id") UniqueIdMgd entityId,
-            @BsonProperty("borrower") BorrowerMgd borrower,
-            @BsonProperty("book") BookMgd book,
-            @BsonProperty("borrowdate") OffsetDateTime borrowDate,
-            @BsonProperty("returndate") OffsetDateTime returnDate
+            @BsonProperty("bookId") ObjectId bookId,
+            @BsonProperty("borrowDate") Date borrowDate
     ) {
-        super(entityId);
-        this.borrower = borrower;
-        this.book = book;
-        this.borrowDate = borrowDate != null ? borrowDate : OffsetDateTime.now();
-        this.returnDate = returnDate;
+        this.bookId = bookId;
+        this.borrowDate = borrowDate;
     }
 
-    public BorrowerMgd getBorrower() {
-        return borrower;
+    public ObjectId getBookId() {
+        return bookId;
     }
 
-    public BookMgd getBook() {
-        return book;
-    }
-
-    public OffsetDateTime getBorrowDate() {
+    public Date getBorrowDate() {
         return borrowDate;
     }
 
-    public OffsetDateTime getReturnDate() {
-        return returnDate;
-    }
-
-    public void setReturnDate(OffsetDateTime returnDate) {
-        this.returnDate = returnDate;
+    @Override
+    public String toString() {
+        return "LoanMgd{" +
+                "bookId=" + bookId.toHexString() +
+                ", borrowDate=" + borrowDate +
+                '}';
     }
 }

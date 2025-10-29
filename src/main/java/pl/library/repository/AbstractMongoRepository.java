@@ -22,7 +22,7 @@ abstract class AbstractMongoRepository implements AutoCloseable {
                     .conventions(List.of(Conventions.ANNOTATION_CONVENTION))
                     .build());
     private MongoClient mongoClient;
-    private MongoDatabase loanABookDB;
+    protected MongoDatabase loanABookDB;
 
     private void initDbConnection() {
         MongoClientSettings settings = MongoClientSettings.builder()

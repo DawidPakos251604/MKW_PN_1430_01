@@ -1,44 +1,66 @@
 package pl.library.repository;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
-import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Updates;
+import org.bson.types.ObjectId;
 import pl.library.entity.BorrowerMgd;
+import pl.library.entity.LoanMgd;
+
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
-public class BorrowerRepositoryImpl implements BorrowerRepository {
+public class BorrowerRepositoryImpl extends AbstractMongoRepository implements BorrowerRepository {
 
-    @PersistenceContext
-    private EntityManager em;
+    private final MongoCollection<BorrowerMgd> collection;
 
-    @Override
-    @Transactional
-    public void save(BorrowerMgd borrower) {
-        if (borrower.getId() == null) {
-            em.persist(borrower);
-        } else {
-            em.merge(borrower);
-        }
-    }
-
-    @Override
-    public BorrowerMgd find(Long id) {
-        return em.find(BorrowerMgd.class, id);
-    }
-
-    @Override
-    public BorrowerMgd findWithLock(Long id) {
-        return em.find(BorrowerMgd.class, id, LockModeType.PESSIMISTIC_WRITE);
-    }
-
-    @Override
-    public List<BorrowerMgd> findAll() {
-        return em.createQuery("SELECT b FROM Borrower b", BorrowerMgd.class).getResultList();
+    public BorrowerRepositoryImpl() {
+        collection = loanABookDB.getCollection("borrowers", BorrowerMgd.class);
     }
 
     @Override
     public void add(BorrowerMgd borrower) {
+        collection.insertOne(borrower);
+    }
 
+    @Override
+    public BorrowerMgd findById(ObjectId id) {
+        return collection.find(Filters.eq("_id", id)).first();
+    }
+
+    @Override
+    public List<BorrowerMgd> findAll() {
+        return collection.find().into(new ArrayList<>());
+    }
+
+    @Override
+    public void delete(ObjectId id) {
+        collection.deleteOne(Filters.eq("_id", id));
+    }
+
+    @Override
+    public void updateLastName(ObjectId id, String lastName) {
+        collection.updateOne(
+                Filters.eq("_id", id),
+                Updates.set("lastname", lastName)
+        );
+    }
+
+    @Override
+    public void addBorrowedBook(ObjectId borrowerId, ObjectId bookId, Date loanDate) {
+        LoanMgd loan = new LoanMgd(bookId, loanDate);
+        collection.updateOne(
+                Filters.eq("_id", borrowerId),
+                Updates.push("loans", loan)
+        );
+    }
+
+    @Override
+    public void removeBorrowedBook(ObjectId borrowerId, ObjectId bookId) {
+        collection.updateOne(
+                Filters.eq("_id", borrowerId),
+                Updates.pull("loans", Filters.eq("bookId", bookId))
+        );
     }
 }

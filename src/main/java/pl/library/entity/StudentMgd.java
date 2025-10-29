@@ -2,6 +2,7 @@ package pl.library.entity;
 
 import org.bson.codecs.pojo.annotations.BsonCreator;
 import org.bson.codecs.pojo.annotations.BsonProperty;
+import org.bson.types.ObjectId;
 
 public class StudentMgd extends BorrowerMgd {
 
@@ -9,13 +10,13 @@ public class StudentMgd extends BorrowerMgd {
 
     @BsonCreator
     public StudentMgd(
-            @BsonProperty("_id") UniqueIdMgd entityId,
+            @BsonProperty("_id") ObjectId entityId,
             @BsonProperty("firstname") String firstname,
             @BsonProperty("lastname") String lastname,
             @BsonProperty("username") String username,
             @BsonProperty("password") String password
     ) {
-        super(entityId, firstname, lastname, username, password, Type.STUDENT, null);
+        super(entityId, firstname, lastname, Type.STUDENT, null);
     }
 
     @Override

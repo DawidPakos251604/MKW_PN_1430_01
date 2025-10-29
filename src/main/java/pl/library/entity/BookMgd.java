@@ -2,6 +2,7 @@ package pl.library.entity;
 
 import org.bson.codecs.pojo.annotations.BsonCreator;
 import org.bson.codecs.pojo.annotations.BsonProperty;
+import org.bson.types.ObjectId;
 
 public class BookMgd extends AbstractEntityMgd {
 
@@ -9,37 +10,25 @@ public class BookMgd extends AbstractEntityMgd {
     private String title;
 
     @BsonProperty("available")
-    private boolean available;
-
-    @BsonProperty("version")
-    private Long version;
+    private int available;
 
     @BsonCreator
     public BookMgd(
-            @BsonProperty("_id") UniqueIdMgd entityId,
+            @BsonProperty("_id") ObjectId entityId,
             @BsonProperty("title") String title,
-            @BsonProperty("available") boolean available,
-            @BsonProperty("version") Long version
+            @BsonProperty("available") int available
     ) {
         super(entityId);
         this.title = title;
         this.available = available;
-        this.version = version;
     }
 
     public String getTitle() {
         return title;
     }
 
-    public boolean isAvailable() {
+    public int isAvailable() {
         return available;
     }
 
-    public void setAvailable(boolean available) {
-        this.available = available;
-    }
-
-    public Long getVersion() {
-        return version;
-    }
 }

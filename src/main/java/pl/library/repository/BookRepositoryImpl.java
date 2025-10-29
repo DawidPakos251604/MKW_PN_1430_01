@@ -1,45 +1,52 @@
 package pl.library.repository;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Updates;
+import org.bson.types.ObjectId;
 import pl.library.entity.BookMgd;
+
+import java.util.ArrayList;
 import java.util.List;
 
-public class BookRepositoryImpl implements BookRepository {
+public class BookRepositoryImpl extends AbstractMongoRepository implements BookRepository {
 
-    @PersistenceContext
-    private EntityManager em;
+    private final MongoCollection<BookMgd> collection;
 
-    @Override
-    @Transactional
-    public void save(BookMgd book) {
-        if (book.getId() == null) {
-            em.persist(book);
-        } else {
-            em.merge(book);
-        }
-    }
-
-    @Override
-    public BookMgd find(Long id) {
-        return em.find(BookMgd.class, id);
-    }
-
-    @Override
-    public BookMgd findByTitle(String title) {
-        return em.createQuery("SELECT b FROM Book b WHERE b.title = :title", BookMgd.class)
-                .setParameter("title", title)
-                .getSingleResult();
-    }
-
-    @Override
-    public List<BookMgd> findAll() {
-        return em.createQuery("SELECT b FROM Book b", BookMgd.class).getResultList();
+    public BookRepositoryImpl() {
+        collection = loanABookDB.getCollection("books", BookMgd.class);
     }
 
     @Override
     public void add(BookMgd book) {
+        collection.insertOne(book);
+    }
 
+    @Override
+    public BookMgd findById(ObjectId id) {
+        return collection.find(Filters.eq("_id", id)).first();
+    }
+
+    @Override
+    public BookMgd findByTitle(String title) {
+        return collection.find(Filters.eq("title", title)).first();
+    }
+
+    @Override
+    public List<BookMgd> findAll() {
+        return collection.find().into(new ArrayList<>());
+    }
+
+    @Override
+    public void updateTitle(ObjectId id, String newTitle) {
+        collection.updateOne(
+                Filters.eq("_id", id),
+                Updates.set("title", newTitle)
+        );
+    }
+
+    @Override
+    public void delete(ObjectId id) {
+        collection.deleteOne(Filters.eq("_id", id));
     }
 }

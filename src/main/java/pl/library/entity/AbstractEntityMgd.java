@@ -1,18 +1,20 @@
 package pl.library.entity;
 
 import org.bson.codecs.pojo.annotations.BsonProperty;
+import org.bson.types.ObjectId;
+
 import java.io.Serializable;
 
 public abstract class AbstractEntityMgd implements Serializable {
 
     @BsonProperty("_id")
-    private final UniqueIdMgd entityId;
+    private final ObjectId entityId;
 
-    public AbstractEntityMgd(UniqueIdMgd entityId) {
+    public AbstractEntityMgd(ObjectId entityId) {
         this.entityId = entityId;
     }
 
-    public UniqueIdMgd getEntityId() {
+    public ObjectId getEntityId() {
         return entityId;
     }
 }
