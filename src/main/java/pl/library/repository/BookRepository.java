@@ -1,11 +1,11 @@
 package pl.library.repository;
 
-import pl.library.entity.Book;
+import pl.library.entity.BookMgd;
 import java.util.List;
 
 public interface BookRepository {
-    void save(Book book);
-    Book find(Long id);
-    Book findByTitle(String title);
-    List<Book> findAll();
+    void save(BookMgd book);
+    BookMgd find(Long id);
+    BookMgd findByTitle(String title);
+    List<BookMgd> findAll();
 }

@@ -7,11 +7,11 @@
     <persistence-unit name="LibraryBaseTest" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
-        <class>pl.library.entity.Book</class>
-        <class>pl.library.entity.Borrower</class>
-        <class>pl.library.entity.Student</class>
-        <class>pl.library.entity.Professor</class>
-        <class>pl.library.entity.Loan</class>
+        <class>pl.library.entity.BookMgd</class>
+        <class>pl.library.entity.BorrowerMgd</class>
+        <class>pl.library.entity.StudentMgd</class>
+        <class>pl.library.entity.ProfessorMgd</class>
+        <class>pl.library.entity.LoanMgd</class>
 
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <shared-cache-mode>NONE</shared-cache-mode>

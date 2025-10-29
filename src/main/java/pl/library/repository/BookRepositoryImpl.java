@@ -3,7 +3,7 @@ package pl.library.repository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
-import pl.library.entity.Book;
+import pl.library.entity.BookMgd;
 import java.util.List;
 
 public class BookRepositoryImpl implements BookRepository {
@@ -13,7 +13,7 @@ public class BookRepositoryImpl implements BookRepository {
 
     @Override
     @Transactional
-    public void save(Book book) {
+    public void save(BookMgd book) {
         if (book.getId() == null) {
             em.persist(book);
         } else {
@@ -22,19 +22,19 @@ public class BookRepositoryImpl implements BookRepository {
     }
 
     @Override
-    public Book find(Long id) {
-        return em.find(Book.class, id);
+    public BookMgd find(Long id) {
+        return em.find(BookMgd.class, id);
     }
 
     @Override
-    public Book findByTitle(String title) {
-        return em.createQuery("SELECT b FROM Book b WHERE b.title = :title", Book.class)
+    public BookMgd findByTitle(String title) {
+        return em.createQuery("SELECT b FROM Book b WHERE b.title = :title", BookMgd.class)
                 .setParameter("title", title)
                 .getSingleResult();
     }
 
     @Override
-    public List<Book> findAll() {
-        return em.createQuery("SELECT b FROM Book b", Book.class).getResultList();
+    public List<BookMgd> findAll() {
+        return em.createQuery("SELECT b FROM Book b", BookMgd.class).getResultList();
     }
 }

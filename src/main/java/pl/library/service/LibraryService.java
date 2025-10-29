@@ -24,8 +24,8 @@ public class LibraryService {
 
     @Transactional
     public void borrowBook(Long borrowerId, Long bookId) {
-        Borrower borrower = borrowerRepository.findWithLock(borrowerId);
-        Book book = bookRepository.find(bookId);
+        BorrowerMgd borrower = borrowerRepository.findWithLock(borrowerId);
+        BookMgd book = bookRepository.find(bookId);
 
         if (borrower == null || book == null) {
             throw new IllegalArgumentException("Nie znaleziono czytelnika lub książki!");
@@ -37,7 +37,7 @@ public class LibraryService {
         }
 
         // Sprawdzanie limitu wypożyczeń
-        List<Loan> activeLoans = loanRepository.findByBorrowerId(borrowerId)
+        List<LoanMgd> activeLoans = loanRepository.findByBorrowerId(borrowerId)
                 .stream()
                 .filter(l -> l.getReturnDate() == null)
                 .toList();
@@ -47,7 +47,7 @@ public class LibraryService {
         }
  
         // Tworzenie wypożyczenia
-        Loan loan = new Loan(borrower, book);
+        LoanMgd loan = new LoanMgd(borrower, book);
         book.setAvailable(false);
 
         try {
@@ -60,13 +60,13 @@ public class LibraryService {
 
     @Transactional
     public void returnBook(Long bookId) {
-        Book book = bookRepository.find(bookId);
+        BookMgd book = bookRepository.find(bookId);
         if (book == null) {
             throw new IllegalArgumentException("Nie znaleziono książki!");
         }
 
-        List<Loan> loans = loanRepository.findByBookId(bookId);
-        Loan activeLoan = loans.stream()
+        List<LoanMgd> loans = loanRepository.findByBookId(bookId);
+        LoanMgd activeLoan = loans.stream()
                 .filter(l -> l.getReturnDate() == null)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Książka nie jest obecnie wypożyczona!"));

@@ -1,11 +1,11 @@
 package pl.library.repository;
 
-import pl.library.entity.Loan;
+import pl.library.entity.LoanMgd;
 import java.util.List;
 
 public interface LoanRepository {
-    void save(Loan loan);
-    Loan find(Long id);
-    List<Loan> findByBorrowerId(Long borrowerId);
-    List<Loan> findByBookId(Long bookId);
+    void save(LoanMgd loan);
+    LoanMgd find(Long id);
+    List<LoanMgd> findByBorrowerId(Long borrowerId);
+    List<LoanMgd> findByBookId(Long bookId);
 }

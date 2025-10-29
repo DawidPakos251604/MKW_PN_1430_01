@@ -22,7 +22,7 @@ abstract class AbstractMongoRepository implements AutoCloseable {
                     .conventions(List.of(Conventions.ANNOTATION_CONVENTION))
                     .build());
     private MongoClient mongoClient;
-    private MongoDatabase rentACarDB;
+    private MongoDatabase loanABookDB;
 
     private void initDbConnection() {
         MongoClientSettings settings = MongoClientSettings.builder()
@@ -34,6 +34,6 @@ abstract class AbstractMongoRepository implements AutoCloseable {
                         pojoCodecRegistry
                 )).build();
         mongoClient = MongoClients.create(settings);
-        rentACarDB = mongoClient.getDatabase("rentacar");
+        loanABookDB = mongoClient.getDatabase("loanbook");
     }
 }

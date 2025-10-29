@@ -1,11 +1,11 @@
 package pl.library.repository;
 
-import pl.library.entity.Borrower;
+import pl.library.entity.BorrowerMgd;
 import java.util.List;
 
 public interface BorrowerRepository {
-    void save(Borrower borrower);
-    Borrower find(Long id);
-    Borrower findWithLock(Long id);
-    List<Borrower> findAll();
+    void save(BorrowerMgd borrower);
+    BorrowerMgd find(Long id);
+    BorrowerMgd findWithLock(Long id);
+    List<BorrowerMgd> findAll();
 }
