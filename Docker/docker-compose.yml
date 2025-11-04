@@ -4,7 +4,8 @@ services:
     image: mongocustom:8.0.1
     container_name: mongodb1
     hostname: mongodb1
-    networks: [ mongonet ]
+    networks:
+      - mongonet
     ports:
       - "27017:27017"
     volumes:
@@ -14,7 +15,7 @@ services:
       - MONGO_INITDB_ROOT_USERNAME=admin
       - MONGO_INITDB_ROOT_PASSWORD=adminpassword
       - MONGO_INITDB_DATABASE=rentacar
-    command: --replSet replica_set_single --port 27017
+    command: --config /etc/mongod.conf --port 27017
     healthcheck:
       test: [ "CMD","mongosh", "--port", "27017" , "--eval",
               "db.adminCommand('ping')" ]
@@ -23,7 +24,6 @@ services:
       retries: 5
 
   mongo_2:
-    build: .
     image: mongocustom:8.0.1
     container_name: mongodb2
     hostname: mongodb2
@@ -31,9 +31,14 @@ services:
     ports:
       - "27018:27017"
     command: --replSet replica_set_single --port 27017
+    healthcheck:
+      test: [ "CMD","mongosh", "--port", "27017" , "--eval",
+              "db.adminCommand('ping')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   mongo_3:
-    build: .
     image: mongocustom:8.0.1
     container_name: mongodb3
     hostname: mongodb3
@@ -41,6 +46,12 @@ services:
     ports:
       - "27019:27017"
     command: --replSet replica_set_single --port 27017
+    healthcheck:
+      test: [ "CMD","mongosh", "--port", "27017" , "--eval",
+              "db.adminCommand('ping')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   mongoinit:
     build: .
