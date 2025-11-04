@@ -12,9 +12,7 @@ public class StudentMgd extends BorrowerMgd {
     public StudentMgd(
             @BsonProperty("_id") ObjectId entityId,
             @BsonProperty("firstname") String firstname,
-            @BsonProperty("lastname") String lastname,
-            @BsonProperty("username") String username,
-            @BsonProperty("password") String password
+            @BsonProperty("lastname") String lastname
     ) {
         super(entityId, firstname, lastname, Type.STUDENT, null);
     }
