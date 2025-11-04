@@ -1,5 +1,6 @@
 services:
   mongo_1:
+    build: .
     image: mongocustom:8.0.1
     container_name: mongodb1
     hostname: mongodb1
@@ -22,6 +23,7 @@ services:
       retries: 5
 
   mongo_2:
+    build: .
     image: mongocustom:8.0.1
     container_name: mongodb2
     hostname: mongodb2
@@ -31,6 +33,7 @@ services:
     command: --replSet replica_set_single --port 27017
 
   mongo_3:
+    build: .
     image: mongocustom:8.0.1
     container_name: mongodb3
     hostname: mongodb3
@@ -40,6 +43,7 @@ services:
     command: --replSet replica_set_single --port 27017
 
   mongoinit:
+    build: .
     image: mongo:8.0.1
     depends_on:
       mongo_1:
