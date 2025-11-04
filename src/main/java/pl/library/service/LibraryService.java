@@ -1,10 +1,13 @@
 package pl.library.service;
 
+import com.mongodb.MongoCommandException;
+import com.mongodb.client.*;
 import org.bson.types.ObjectId;
 import pl.library.entity.*;
 import pl.library.repository.*;
 
 import java.time.OffsetDateTime;
+import java.util.Date;
 import java.util.List;
 
 public class LibraryService {
@@ -21,25 +24,59 @@ public class LibraryService {
     public void borrowBook(ObjectId borrowerId, ObjectId bookId) {
         BorrowerMgd borrower = borrowerRepository.findById(borrowerId);
         BookMgd book = bookRepository.findById(bookId);
+        OffsetDateTime loanDate = OffsetDateTime.now();
 
         if (borrower == null || book == null) {
-            throw new IllegalArgumentException("Nie znaleziono czytelnika lub książki!");
+            throw new IllegalArgumentException("Nie znaleziono czytelnika lub książki");
         }
 
-        // Sprawdzanie dostępności książki
+        // Sprawdzenie dostępności książki
         if (book.isAvailable() == 1) {
-            throw new IllegalStateException("Książka jest już wypożyczona przez kogoś innego!");
+            throw new IllegalStateException("Książka jest już wypożyczona przez kogoś innego");
         }
 
-
+        // Sprawdzenie czy użytkownik nie prekroczy limitu wypożyczanych książek
         if (borrower.getCurrentLoans().size() >= borrower.getMaxBorrows()) {
-            throw new IllegalStateException("Przekroczono limit wypożyczeń!");
+            throw new IllegalStateException("Przekroczono limit wypożyczeń");
         }
 
-        //dopisać wypożyczenie
+        MongoClient mongoClient = bookRepository.getMongoClient();
+        try(ClientSession clientSession = mongoClient.startSession()) {
+            clientSession.startTransaction();
+            borrowerRepository.addBorrowedBook(borrowerId, bookId, loanDate);
+            bookRepository.increaseAvailable(bookId);
+            clientSession.commitTransaction();
+        } catch (MongoCommandException e) {
+            throw new IllegalStateException("Nie udało się wypożyczyć książki");
+        }
     }
 
-    public void returnBook(Long bookId) {
-        //dopisać zwrot
+    public void returnBook(ObjectId borrowerId, ObjectId bookId) {
+        BorrowerMgd borrower = borrowerRepository.findById(borrowerId);
+        BookMgd book = bookRepository.findById(bookId);
+
+        if (borrower == null || book == null) {
+            throw new IllegalArgumentException("Nie znaleziono czytelnika lub książki");
+        }
+
+        // Sprawdzenie dostępności książki
+        if (book.isAvailable() == 0) {
+            throw new IllegalStateException("Książka nie jest wypożyczona");
+        }
+
+        // Sprawdzenie czy czytelnik ma książkę w swoich wypożyczeniach
+        if (!borrower.getCurrentLoans().contains(bookId)) {
+            throw new IllegalStateException("Książka nie jest wypożyczona przez tego czytelnika");
+        }
+
+        MongoClient mongoClient = bookRepository.getMongoClient();
+        try(ClientSession clientSession = mongoClient.startSession()) {
+            clientSession.startTransaction();
+            borrowerRepository.removeBorrowedBook(borrowerId, bookId);
+            bookRepository.decreaseAvailable(bookId);
+            clientSession.commitTransaction();
+        } catch (MongoCommandException e) {
+            throw new IllegalStateException("Transakcja nie powiodła się");
+        }
     }
 }

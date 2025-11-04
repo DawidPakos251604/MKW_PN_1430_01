@@ -20,7 +20,7 @@ public abstract class BorrowerMgd extends AbstractEntityMgd {
     private String lastname;
 
     @BsonProperty("loans")
-    private List<LoanMgd> currentLoans = new ArrayList<>();
+    private List<ObjectId> currentLoans = new ArrayList<>();
 
     @NotNull
     @BsonProperty("borrowertype")
@@ -37,7 +37,7 @@ public abstract class BorrowerMgd extends AbstractEntityMgd {
             @BsonProperty("firstname") String firstname,
             @BsonProperty("lastname") String lastname,
             @BsonProperty("borrowertype") Type borrowerType,
-            @BsonProperty("loans") List<LoanMgd> currentLoans
+            @BsonProperty("loans") List<ObjectId> currentLoans
     ) {
         super(entityId);
         this.firstname = firstname;
@@ -55,7 +55,7 @@ public abstract class BorrowerMgd extends AbstractEntityMgd {
         return lastname;
     }
 
-    public List<LoanMgd> getCurrentLoans() {
+    public List<ObjectId> getCurrentLoans() {
         return currentLoans;
     }
 

@@ -7,6 +7,7 @@ import org.bson.types.ObjectId;
 import pl.library.entity.BorrowerMgd;
 import pl.library.entity.LoanMgd;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -48,11 +49,15 @@ public class BorrowerRepositoryImpl extends AbstractMongoRepository implements B
     }
 
     @Override
-    public void addBorrowedBook(ObjectId borrowerId, ObjectId bookId, Date loanDate) {
-        LoanMgd loan = new LoanMgd(bookId, loanDate);
+    public void addBorrowedBook(ObjectId borrowerId, ObjectId bookId, OffsetDateTime loanDate) {
+        //LoanMgd loan = new LoanMgd(bookId, loanDate);
         collection.updateOne(
                 Filters.eq("_id", borrowerId),
-                Updates.push("loans", loan)
+                Updates.push("loans", bookId)
+        );
+        collection.updateOne(
+                Filters.eq("_id", borrowerId),
+                Updates.inc("currentlyBorrowedCount", +1)
         );
     }
 
@@ -61,6 +66,10 @@ public class BorrowerRepositoryImpl extends AbstractMongoRepository implements B
         collection.updateOne(
                 Filters.eq("_id", borrowerId),
                 Updates.pull("loans", Filters.eq("bookId", bookId))
+        );
+        collection.updateOne(
+                Filters.eq("_id", borrowerId),
+                Updates.inc("currentlyBorrowedCount", -1)
         );
     }
 }

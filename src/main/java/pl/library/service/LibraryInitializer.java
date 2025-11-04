@@ -58,7 +58,7 @@ public class LibraryInitializer {
                         {
                           $jsonSchema: {
                              "bsonType": "object",
-                             "required": ["type", "maxBooks", "currentlyBorrowedCount", "currentlyBorrowed"],
+                             "required": ["type", "maxBooks", "currentlyBorrowedCount", "loans"],
                              "properties": {
                                "_id": {
                                  "bsonType": "objectId"
@@ -77,7 +77,7 @@ public class LibraryInitializer {
                                  "minimum": 0,
                                  "maximum": 5
                                },
-                               "currentlyBorrowed": {
+                               "loans": {
                                  "bsonType": "array",
                                  "items": {
                                    "bsonType": "string"
@@ -90,7 +90,7 @@ public class LibraryInitializer {
                                    "type": { "enum": ["student"] },
                                    "maxBooks": { "maximum": 3 },
                                    "currentlyBorrowedCount": { "maximum": 3 },
-                                   "currentlyBorrowed": {
+                                   "loans": {
                                      "maxItems": 3
                                    }
                                  }
@@ -100,7 +100,7 @@ public class LibraryInitializer {
                                    "type": { "enum": ["professor"] },
                                    "maxBooks": { "maximum": 5 },
                                    "currentlyBorrowedCount": { "maximum": 5 },
-                                   "currentlyBorrowed": {
+                                   "loans": {
                                      "maxItems": 5
                                    }
                                  }

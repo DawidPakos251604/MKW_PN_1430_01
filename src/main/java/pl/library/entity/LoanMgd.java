@@ -4,7 +4,7 @@ import org.bson.codecs.pojo.annotations.BsonCreator;
 import org.bson.codecs.pojo.annotations.BsonProperty;
 import org.bson.types.ObjectId;
 
-import java.util.Date;
+import java.time.OffsetDateTime;
 
 public class LoanMgd {
 
@@ -12,12 +12,12 @@ public class LoanMgd {
     private final ObjectId bookId;
 
     @BsonProperty("borrowDate")
-    private final Date borrowDate;
+    private final OffsetDateTime borrowDate;
 
     @BsonCreator
     public LoanMgd(
             @BsonProperty("bookId") ObjectId bookId,
-            @BsonProperty("borrowDate") Date borrowDate
+            @BsonProperty("borrowDate") OffsetDateTime borrowDate
     ) {
         this.bookId = bookId;
         this.borrowDate = borrowDate;
@@ -27,7 +27,7 @@ public class LoanMgd {
         return bookId;
     }
 
-    public Date getBorrowDate() {
+    public OffsetDateTime getBorrowDate() {
         return borrowDate;
     }
 

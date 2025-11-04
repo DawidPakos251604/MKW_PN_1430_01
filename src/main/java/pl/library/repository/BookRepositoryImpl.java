@@ -1,5 +1,6 @@
 package pl.library.repository;
 
+import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
@@ -15,6 +16,10 @@ public class BookRepositoryImpl extends AbstractMongoRepository implements BookR
 
     public BookRepositoryImpl() {
         collection = loanABookDB.getCollection("books", BookMgd.class);
+    }
+
+    public MongoClient getMongoClient(){
+        return mongoClient;
     }
 
     @Override
@@ -49,4 +54,19 @@ public class BookRepositoryImpl extends AbstractMongoRepository implements BookR
     public void delete(ObjectId id) {
         collection.deleteOne(Filters.eq("_id", id));
     }
+
+    public void decreaseAvailable(ObjectId bookId) {
+        collection.updateOne(
+                Filters.eq("_id", bookId),
+                Updates.inc("available", -1)
+        );
+    }
+
+    public void increaseAvailable(ObjectId bookId) {
+        collection.updateOne(
+                Filters.eq("_id", bookId),
+                Updates.inc("available", +1)
+        );
+    }
+
 }
