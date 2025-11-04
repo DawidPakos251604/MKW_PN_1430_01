@@ -6,6 +6,7 @@ import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import org.bson.types.ObjectId;
 import pl.library.entity.BookMgd;
+import pl.library.service.LibraryInitializer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,8 +14,10 @@ import java.util.List;
 public class BookRepositoryImpl extends AbstractMongoRepository implements BookRepository {
 
     private final MongoCollection<BookMgd> collection;
+    LibraryInitializer initializer = new LibraryInitializer(loanABookDB);
 
     public BookRepositoryImpl() {
+        initializer.createBooksCollection();
         collection = loanABookDB.getCollection("books", BookMgd.class);
     }
 

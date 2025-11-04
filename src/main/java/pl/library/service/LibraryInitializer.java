@@ -14,12 +14,7 @@ public class LibraryInitializer {
         this.db = db;
     }
 
-    public void createCollectionsWithValidation() {
-        createBooksCollection();
-        createBorrowersCollection();
-    }
-
-    private void createBooksCollection() {
+    public void createBooksCollection() {
         ValidationOptions booksValidation = new ValidationOptions().validator(
                 Document.parse("""
                         {
@@ -52,7 +47,7 @@ public class LibraryInitializer {
         }
     }
 
-    private void createBorrowersCollection() {
+    public void createBorrowersCollection() {
         ValidationOptions borrowerValidation = new ValidationOptions().validator(
                 Document.parse("""
                         {

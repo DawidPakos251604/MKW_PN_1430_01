@@ -6,6 +6,7 @@ import com.mongodb.client.model.Updates;
 import org.bson.types.ObjectId;
 import pl.library.entity.BorrowerMgd;
 import pl.library.entity.LoanMgd;
+import pl.library.service.LibraryInitializer;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -15,8 +16,10 @@ import java.util.List;
 public class BorrowerRepositoryImpl extends AbstractMongoRepository implements BorrowerRepository {
 
     private final MongoCollection<BorrowerMgd> collection;
+    LibraryInitializer initializer = new LibraryInitializer(loanABookDB);
 
     public BorrowerRepositoryImpl() {
+        initializer.createBorrowersCollection();
         collection = loanABookDB.getCollection("borrowers", BorrowerMgd.class);
     }
 
