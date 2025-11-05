@@ -20,7 +20,9 @@ services:
       interval: 10s
       timeout: 2s
       retries: 5
-
+    volumes:
+      - mongo-db-data-1:/data/db
+      - mongo-configdb-data-1:/data/configdb
   mongo_2:
     image: mongocustom:8.0.1
     container_name: mongodb2
@@ -39,7 +41,9 @@ services:
       interval: 10s
       timeout: 2s
       retries: 5
-
+    volumes:
+      - mongo-db-data-2:/data/db
+      - mongo-configdb-data-2:/data/configdb
   mongo_3:
     image: mongocustom:8.0.1
     container_name: mongodb3
@@ -58,7 +62,9 @@ services:
       interval: 10s
       timeout: 2s
       retries: 5
-
+    volumes:
+      - mongo-db-data-3:/data/db
+      - mongo-configdb-data-3:/data/configdb
   mongoinit:
     image: mongocustom:8.0.1
     container_name: mongodbinit
@@ -90,3 +96,10 @@ services:
 
 networks:
   mongonet: { }
+volumes:
+  mongo-db-data-1:
+  mongo-configdb-data-1:
+  mongo-db-data-2:
+  mongo-configdb-data-2:
+  mongo-db-data-3:
+  mongo-configdb-data-3:
