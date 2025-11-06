@@ -10,30 +10,51 @@ import java.io.Serializable;
 public class BookMgd implements Serializable {
 
     @BsonId
+    @BsonProperty("_id")
     private ObjectId _id;
-
-    @BsonProperty("title")
     private String title;
-
-    @BsonProperty("available")
     private int available;
 
-    public BookMgd() {};
+    public BookMgd() {}
 
     public BookMgd(String title, int available) {
-        this._id = new ObjectId();
         this.title = title;
         this.available = available;
     }
 
-    public ObjectId getId() {return _id;}
+
+    public ObjectId getId() {
+        return _id;
+    }
+
+    public void setId(ObjectId id) {
+        this._id = id;
+    }
 
     public String getTitle() {
         return title;
     }
 
-    public int isAvailable() {
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public int getAvailable() {
         return available;
     }
+
+    public void setAvailable(int available) {
+        this.available = available;
+    }
+
+    @Override
+    public String toString() {
+        return "BookMgd{" +
+                "id=" + _id +
+                ", title='" + title + '\'' +
+                ", available=" + available +
+                '}';
+    }
+
 
 }

@@ -16,16 +16,17 @@ abstract class AbstractMongoRepository implements AutoCloseable {
             "mongodb://mongodb1:27017,mongodb2:27018,mongodb3:27019/?replicaSet=replica_set_single");
     private MongoCredential credential = MongoCredential.createCredential(
             "admin", "admin", "adminpassword".toCharArray());
-    private CodecRegistry pojoCodecRegistry = CodecRegistries.fromProviders(
-            PojoCodecProvider.builder()
-                    .automatic(true)
-                    .register(
-                            pl.library.entity.BorrowerMgd.class,
-                            pl.library.entity.StudentMgd.class,
-                            pl.library.entity.ProfessorMgd.class
-                    )
-                    .conventions(List.of(Conventions.ANNOTATION_CONVENTION))
-                    .build());
+    protected static final CodecRegistry pojoCodecRegistry = CodecRegistries.fromRegistries(
+            MongoClientSettings.getDefaultCodecRegistry(),
+            CodecRegistries.fromProviders(
+                    PojoCodecProvider.builder()
+                            .conventions(List.of(Conventions.ANNOTATION_CONVENTION))
+                            .automatic(true)
+                            .build()
+            )
+    );
+
+
     protected MongoClient mongoClient;
     protected MongoDatabase loanABookDB;
 
@@ -43,12 +44,7 @@ abstract class AbstractMongoRepository implements AutoCloseable {
                         pojoCodecRegistry
                 )).build();
         mongoClient = MongoClients.create(settings);
-        loanABookDB = mongoClient
-                .getDatabase("loanbook")
-                .withCodecRegistry(CodecRegistries.fromRegistries(
-                        MongoClientSettings.getDefaultCodecRegistry(),
-                        pojoCodecRegistry
-                ));
+        loanABookDB = mongoClient.getDatabase("loanbook");
     }
 
     @Override

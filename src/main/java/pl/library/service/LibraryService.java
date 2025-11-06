@@ -33,7 +33,7 @@ public class LibraryService {
 
 
         // Sprawdzenie dostępności książki
-        if (book.isAvailable() == 1) {
+        if (book.getAvailable() == 1) {
             throw new IllegalStateException("Książka jest już wypożyczona przez kogoś innego");
         }
 
@@ -66,7 +66,7 @@ public class LibraryService {
         }
 
         // Sprawdzenie dostępności książki
-        if (book.isAvailable() == 0) {
+        if (book.getAvailable() == 0) {
             throw new IllegalStateException("Książka nie jest wypożyczona");
         }
 

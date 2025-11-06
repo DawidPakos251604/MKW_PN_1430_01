@@ -25,8 +25,8 @@ public class Main {
 
         LibraryService libraryService = new LibraryService(bookRepo, borrowerRepo);
 
-        BookMgd book1 = new BookMgd("Wiedźmin: Ostatnie życzenie", 1);
-        BookMgd book2 = new BookMgd("Dune", 1);
+        BookMgd book1 = new BookMgd( "Wiedźmin: Ostatnie życzenie", 1);
+        BookMgd book2 = new BookMgd( "Dune", 1);
         bookRepo.add(book1);
         bookRepo.add(book2);
         System.out.println("Inserted book1 id: " + book1.getId());
@@ -37,8 +37,12 @@ public class Main {
         // --- Wypisz stan przed wypożyczeniem ---
         System.out.println("\n Książki w bazie:");
         for (BookMgd b : bookRepo.findAll()) {
-            System.out.println("- " + b.getTitle() + " (available=" + b.isAvailable() + ")");
+            System.out.println("- " + b.getTitle() + " (available=" + b.getAvailable() + ")");
         }
+        for (BookMgd b : bookRepo.findAll()) {
+            System.out.println(b);
+        }
+
 
         // --- Wypożycz książkę ---
         System.out.println("\n Próba wypożyczenia książki...");
@@ -59,7 +63,7 @@ public class Main {
         List<BookMgd> allBooks = bookRepo.findAll();
         System.out.println("\n Aktualny stan książek:");
         for (BookMgd b : allBooks) {
-            System.out.println("- " + b.getTitle() + " (available=" + b.isAvailable() + ")");
+            System.out.println("- " + b.getTitle() + " (available=" + b.getAvailable() + ")");
         }
 
         System.out.println("\n Test zakończony pomyślnie.");

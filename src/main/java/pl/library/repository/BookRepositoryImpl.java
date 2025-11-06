@@ -1,9 +1,11 @@
 package pl.library.repository;
 
+import com.mongodb.MongoClientSettings;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
+import org.bson.codecs.configuration.CodecRegistries;
 import org.bson.types.ObjectId;
 import pl.library.entity.BookMgd;
 import pl.library.service.LibraryInitializer;
@@ -19,7 +21,9 @@ public class BookRepositoryImpl extends AbstractMongoRepository implements BookR
         super();
         LibraryInitializer initializer = new LibraryInitializer(loanABookDB);
         initializer.createBooksCollection();
-        collection = loanABookDB.getCollection("books", BookMgd.class);
+        collection = loanABookDB
+                .getCollection("books", BookMgd.class)
+                .withCodecRegistry(pojoCodecRegistry);
     }
 
 
