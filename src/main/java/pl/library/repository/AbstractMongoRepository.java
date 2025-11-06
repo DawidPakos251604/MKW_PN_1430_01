@@ -13,7 +13,7 @@ import java.util.List;
 
 abstract class AbstractMongoRepository implements AutoCloseable {
     private ConnectionString connectionString = new ConnectionString(
-            "mongodb:/mongodb1:27017,mongodb2:27018,mongodb3:27019/?replicaSet=replica_set_single");
+            "mongodb://mongodb1:27017,mongodb2:27018,mongodb3:27019/?replicaSet=replica_set_single");
     private MongoCredential credential = MongoCredential.createCredential(
             "admin", "admin", "adminpassword".toCharArray());
     private CodecRegistry pojoCodecRegistry = CodecRegistries.fromProviders(
