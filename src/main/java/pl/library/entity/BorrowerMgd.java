@@ -3,13 +3,18 @@ package pl.library.entity;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import org.bson.codecs.pojo.annotations.BsonCreator;
+import org.bson.codecs.pojo.annotations.BsonId;
 import org.bson.codecs.pojo.annotations.BsonProperty;
 import org.bson.types.ObjectId;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class BorrowerMgd extends AbstractEntityMgd {
+public abstract class BorrowerMgd  implements Serializable {
+
+    @BsonId
+    private ObjectId entityId;
 
     @NotEmpty
     @BsonProperty("firstname")
@@ -39,13 +44,15 @@ public abstract class BorrowerMgd extends AbstractEntityMgd {
             @BsonProperty("borrowertype") Type borrowerType,
             @BsonProperty("loans") List<ObjectId> currentLoans
     ) {
-        super(entityId);
+        this.entityId = (entityId != null) ? entityId : new ObjectId();
         this.firstname = firstname;
         this.lastname = lastname;
         this.borrowerType = borrowerType;
         if (currentLoans != null)
             this.currentLoans = currentLoans;
     }
+
+    public ObjectId getId() {return entityId;}
 
     public String getFirstname() {
         return firstname;

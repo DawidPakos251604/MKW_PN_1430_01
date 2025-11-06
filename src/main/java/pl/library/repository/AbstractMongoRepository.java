@@ -19,10 +19,19 @@ abstract class AbstractMongoRepository implements AutoCloseable {
     private CodecRegistry pojoCodecRegistry = CodecRegistries.fromProviders(
             PojoCodecProvider.builder()
                     .automatic(true)
+                    .register(
+                            pl.library.entity.BorrowerMgd.class,
+                            pl.library.entity.StudentMgd.class,
+                            pl.library.entity.ProfessorMgd.class
+                    )
                     .conventions(List.of(Conventions.ANNOTATION_CONVENTION))
                     .build());
     protected MongoClient mongoClient;
     protected MongoDatabase loanABookDB;
+
+    protected AbstractMongoRepository() {
+        initDbConnection();
+    }
 
     private void initDbConnection() {
         MongoClientSettings settings = MongoClientSettings.builder()
@@ -34,7 +43,12 @@ abstract class AbstractMongoRepository implements AutoCloseable {
                         pojoCodecRegistry
                 )).build();
         mongoClient = MongoClients.create(settings);
-        loanABookDB = mongoClient.getDatabase("loanbook");
+        loanABookDB = mongoClient
+                .getDatabase("loanbook")
+                .withCodecRegistry(CodecRegistries.fromRegistries(
+                        MongoClientSettings.getDefaultCodecRegistry(),
+                        pojoCodecRegistry
+                ));
     }
 
     @Override

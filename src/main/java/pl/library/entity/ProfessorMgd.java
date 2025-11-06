@@ -10,11 +10,10 @@ public class ProfessorMgd extends BorrowerMgd {
 
     @BsonCreator
     public ProfessorMgd(
-            @BsonProperty("_id") ObjectId entityId,
             @BsonProperty("firstname") String firstname,
             @BsonProperty("lastname") String lastname
     ) {
-        super(entityId, firstname, lastname, Type.PROFESSOR, null);
+        super(null, firstname, lastname, Type.PROFESSOR, null);
     }
 
     @Override

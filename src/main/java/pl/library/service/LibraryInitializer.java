@@ -20,8 +20,11 @@ public class LibraryInitializer {
                         {
                           $jsonSchema: {
                             bsonType: "object",
-                            required: ["title","available"],
+                            required: ["_id", "title","available"],
                             properties: {
+                               "_id": {
+                                 "bsonType": "objectId"
+                               },
                               title: {
                                 bsonType: "string",
                                 minLength: 1,
@@ -32,7 +35,7 @@ public class LibraryInitializer {
                                 bsonType: "int",
                                 minimum: 0,
                                 maximum: 1,
-                                description: "Must be 1 for rented and 0 for available"
+                                description: "Must be 1 for borrowed and 0 for available"
                               }
                             }
                           }
@@ -53,38 +56,38 @@ public class LibraryInitializer {
                         {
                           $jsonSchema: {
                              "bsonType": "object",
-                             "required": ["type", "maxBooks", "currentlyBorrowedCount", "loans"],
+                             "required": ["_id", "firstname", "lastname", "borrowertype", "loans"],
                              "properties": {
                                "_id": {
                                  "bsonType": "objectId"
                                },
-                               "type": {
+                               "firstname": {
+                                bsonType: "string",
+                                minLength: 1,
+                                maxLength: 20,
+                                description: "firstname is required and must be a string"
+                              },
+                               "lastname": {
+                                bsonType: "string",
+                                minLength: 1,
+                                maxLength: 20,
+                                description: "lastname is required and must be a string"
+                              },
+                               "borrowertype": {
                                  "bsonType": "string",
-                                 "enum": ["student", "professor"]
-                               },
-                               "maxBooks": {
-                                 "bsonType": "int",
-                                 "minimum": 1,
-                                 "maximum": 5
-                               },
-                               "currentlyBorrowedCount": {
-                                 "bsonType": "int",
-                                 "minimum": 0,
-                                 "maximum": 5
+                                 "enum": ["STUDENT", "PROFESSOR"]
                                },
                                "loans": {
                                  "bsonType": "array",
                                  "items": {
-                                   "bsonType": "string"
+                                   "bsonType": "objectId"
                                  }
                                }
                              },
                              "oneOf": [
                                {
                                  "properties": {
-                                   "type": { "enum": ["student"] },
-                                   "maxBooks": { "maximum": 3 },
-                                   "currentlyBorrowedCount": { "maximum": 3 },
+                                   "borrowertype": { "enum": ["STUDENT"] },
                                    "loans": {
                                      "maxItems": 3
                                    }
@@ -92,9 +95,7 @@ public class LibraryInitializer {
                                },
                                {
                                  "properties": {
-                                   "type": { "enum": ["professor"] },
-                                   "maxBooks": { "maximum": 5 },
-                                   "currentlyBorrowedCount": { "maximum": 5 },
+                                   "borrowertype": { "enum": ["PROFESSOR"] },
                                    "loans": {
                                      "maxItems": 5
                                    }

@@ -22,11 +22,15 @@ public class LibraryService {
     public void borrowBook(ObjectId borrowerId, ObjectId bookId) {
         BorrowerMgd borrower = borrowerRepository.findById(borrowerId);
         BookMgd book = bookRepository.findById(bookId);
-        OffsetDateTime loanDate = OffsetDateTime.now();
 
-        if (borrower == null || book == null) {
-            throw new IllegalArgumentException("Nie znaleziono czytelnika lub książki");
+        if (book == null) {
+            throw new IllegalArgumentException("Nie znaleziono książki");
         }
+
+        if (borrower == null) {
+            throw new IllegalArgumentException("Nie znaleziono czytelnika");
+        }
+
 
         // Sprawdzenie dostępności książki
         if (book.isAvailable() == 1) {
@@ -41,7 +45,7 @@ public class LibraryService {
         MongoClient mongoClient = bookRepository.getMongoClient();
         try(ClientSession clientSession = mongoClient.startSession()) {
             clientSession.startTransaction();
-            borrowerRepository.addBorrowedBook(borrowerId, bookId, loanDate);
+            borrowerRepository.addBorrowedBook(borrowerId, bookId);
             bookRepository.increaseAvailable(bookId);
             clientSession.commitTransaction();
         } catch (MongoCommandException e) {
@@ -53,8 +57,12 @@ public class LibraryService {
         BorrowerMgd borrower = borrowerRepository.findById(borrowerId);
         BookMgd book = bookRepository.findById(bookId);
 
-        if (borrower == null || book == null) {
-            throw new IllegalArgumentException("Nie znaleziono czytelnika lub książki");
+        if (borrower == null) {
+            throw new IllegalArgumentException("Nie znaleziono czytelnika");
+        }
+
+        if (book == null) {
+            throw new IllegalArgumentException("Nie znaleziono książki");
         }
 
         // Sprawdzenie dostępności książki

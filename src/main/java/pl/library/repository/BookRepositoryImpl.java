@@ -14,12 +14,14 @@ import java.util.List;
 public class BookRepositoryImpl extends AbstractMongoRepository implements BookRepository {
 
     private final MongoCollection<BookMgd> collection;
-    LibraryInitializer initializer = new LibraryInitializer(loanABookDB);
 
     public BookRepositoryImpl() {
+        super();
+        LibraryInitializer initializer = new LibraryInitializer(loanABookDB);
         initializer.createBooksCollection();
         collection = loanABookDB.getCollection("books", BookMgd.class);
     }
+
 
     public MongoClient getMongoClient(){
         return mongoClient;

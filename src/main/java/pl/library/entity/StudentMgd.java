@@ -12,9 +12,16 @@ public class StudentMgd extends BorrowerMgd {
     public StudentMgd(
             @BsonProperty("_id") ObjectId entityId,
             @BsonProperty("firstname") String firstname,
-            @BsonProperty("lastname") String lastname
+            @BsonProperty("lastname") String lastname,
+            @BsonProperty("borrowertype") Type borrowerType,
+            @BsonProperty("loans") java.util.List<ObjectId> currentLoans
     ) {
-        super(entityId, firstname, lastname, Type.STUDENT, null);
+        super(null, firstname, lastname, borrowerType, currentLoans);
+    }
+
+    // Konstruktor ułatwiający tworzenie nowych obiektów (np. w kodzie)
+    public StudentMgd(String firstname, String lastname) {
+        super(null, firstname, lastname, Type.STUDENT, null);
     }
 
     @Override

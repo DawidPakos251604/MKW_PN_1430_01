@@ -5,22 +5,22 @@ import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import org.bson.types.ObjectId;
 import pl.library.entity.BorrowerMgd;
-import pl.library.entity.LoanMgd;
 import pl.library.service.LibraryInitializer;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 public class BorrowerRepositoryImpl extends AbstractMongoRepository implements BorrowerRepository {
 
     private final MongoCollection<BorrowerMgd> collection;
-    LibraryInitializer initializer = new LibraryInitializer(loanABookDB);
+
 
     public BorrowerRepositoryImpl() {
+        super();
+        LibraryInitializer initializer = new LibraryInitializer(loanABookDB);
         initializer.createBorrowersCollection();
-        collection = loanABookDB.getCollection("borrowers", BorrowerMgd.class);
+        collection = loanABookDB.getCollection("borrowers",BorrowerMgd.class );
     }
 
     @Override
@@ -52,15 +52,10 @@ public class BorrowerRepositoryImpl extends AbstractMongoRepository implements B
     }
 
     @Override
-    public void addBorrowedBook(ObjectId borrowerId, ObjectId bookId, OffsetDateTime loanDate) {
-        //LoanMgd loan = new LoanMgd(bookId, loanDate);
+    public void addBorrowedBook(ObjectId borrowerId, ObjectId bookId) {
         collection.updateOne(
                 Filters.eq("_id", borrowerId),
                 Updates.push("loans", bookId)
-        );
-        collection.updateOne(
-                Filters.eq("_id", borrowerId),
-                Updates.inc("currentlyBorrowedCount", +1)
         );
     }
 
@@ -69,10 +64,6 @@ public class BorrowerRepositoryImpl extends AbstractMongoRepository implements B
         collection.updateOne(
                 Filters.eq("_id", borrowerId),
                 Updates.pull("loans", Filters.eq("bookId", bookId))
-        );
-        collection.updateOne(
-                Filters.eq("_id", borrowerId),
-                Updates.inc("currentlyBorrowedCount", -1)
         );
     }
 }
