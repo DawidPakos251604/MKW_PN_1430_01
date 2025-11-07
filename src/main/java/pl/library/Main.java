@@ -18,8 +18,8 @@ public class Main {
         BookRepositoryImpl bookRepo = new BookRepositoryImpl();
         BorrowerRepository borrowerRepo = new BorrowerRepositoryImpl();
 
-        BorrowerMgd student = new StudentMgd("Anna", "Kowalska");
-        BorrowerMgd professor = new ProfessorMgd("Jan", "Nowak");
+        BorrowerMgd student = new StudentMgd("Anna", "Kowal");
+        BorrowerMgd professor = new ProfessorMgd("Jan", "Nowakowski");
         borrowerRepo.add(student);
         borrowerRepo.add(professor);
 

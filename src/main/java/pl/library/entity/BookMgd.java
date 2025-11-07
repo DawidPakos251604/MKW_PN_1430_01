@@ -10,7 +10,8 @@ import java.io.Serializable;
 public class BookMgd implements Serializable {
 
     @BsonId
-    private ObjectId _id;
+    @BsonProperty("id")
+    private ObjectId id;
 
     @BsonProperty("title")
     private String title;
@@ -18,15 +19,22 @@ public class BookMgd implements Serializable {
     @BsonProperty("available")
     private int available;
 
-    public BookMgd() {};
-
-    public BookMgd(String title, int available) {
-        this._id = new ObjectId();
+    @BsonCreator
+    public BookMgd(
+            @BsonProperty("_id") ObjectId id,
+            @BsonProperty("title") String title,
+            @BsonProperty("available") int available
+    ) {
+        this.id = (id != null) ? id : new ObjectId(); // automatycznie wygeneruj id, jeśli nie ma
         this.title = title;
         this.available = available;
     }
 
-    public ObjectId getId() {return _id;}
+    public BookMgd(String title, int available) {
+        this(null, title, available);
+    }
+
+    public ObjectId getId() {return id;}
 
     public String getTitle() {
         return title;

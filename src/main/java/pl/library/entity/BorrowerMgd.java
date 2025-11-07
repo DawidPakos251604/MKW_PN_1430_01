@@ -14,7 +14,8 @@ import java.util.List;
 public abstract class BorrowerMgd  implements Serializable {
 
     @BsonId
-    private ObjectId entityId;
+    @BsonProperty("_id")
+    private ObjectId id;
 
     @NotEmpty
     @BsonProperty("firstname")
@@ -38,13 +39,13 @@ public abstract class BorrowerMgd  implements Serializable {
 
     @BsonCreator
     public BorrowerMgd(
-            @BsonProperty("_id") ObjectId entityId,
+            @BsonProperty("_id") ObjectId id,
             @BsonProperty("firstname") String firstname,
             @BsonProperty("lastname") String lastname,
             @BsonProperty("borrowertype") Type borrowerType,
             @BsonProperty("loans") List<ObjectId> currentLoans
     ) {
-        this.entityId = (entityId != null) ? entityId : new ObjectId();
+        this.id = (id != null) ? id : new ObjectId();
         this.firstname = firstname;
         this.lastname = lastname;
         this.borrowerType = borrowerType;
@@ -52,7 +53,7 @@ public abstract class BorrowerMgd  implements Serializable {
             this.currentLoans = currentLoans;
     }
 
-    public ObjectId getId() {return entityId;}
+    public ObjectId getId() {return id;}
 
     public String getFirstname() {
         return firstname;
