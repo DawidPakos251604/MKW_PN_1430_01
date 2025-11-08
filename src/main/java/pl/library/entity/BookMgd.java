@@ -10,7 +10,7 @@ import java.io.Serializable;
 public class BookMgd implements Serializable {
 
     @BsonId
-    @BsonProperty("id")
+    @BsonProperty("_id")
     private ObjectId id;
 
     @BsonProperty("title")

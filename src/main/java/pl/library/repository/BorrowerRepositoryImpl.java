@@ -15,12 +15,11 @@ public class BorrowerRepositoryImpl extends AbstractMongoRepository implements B
 
     private final MongoCollection<BorrowerMgd> collection;
 
-
     public BorrowerRepositoryImpl() {
         super();
         LibraryInitializer initializer = new LibraryInitializer(loanABookDB);
         initializer.createBorrowersCollection();
-        collection = loanABookDB.getCollection("borrowers",BorrowerMgd.class );
+        collection = loanABookDB.getCollection("borrowers", BorrowerMgd.class);
     }
 
     @Override
