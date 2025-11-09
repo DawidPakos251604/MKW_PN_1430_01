@@ -5,7 +5,7 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import org.bson.types.ObjectId;
-import pl.library.entity.BookMgd;
+import pl.library.entity.Book;
 import pl.library.service.LibraryInitializer;
 
 import java.util.ArrayList;
@@ -13,13 +13,13 @@ import java.util.List;
 
 public class BookRepositoryImpl extends AbstractMongoRepository implements BookRepository {
 
-    private final MongoCollection<BookMgd> collection;
+    private final MongoCollection<Book> collection;
 
     public BookRepositoryImpl() {
         super();
         LibraryInitializer initializer = new LibraryInitializer(loanABookDB);
         initializer.createBooksCollection();
-        collection = loanABookDB.getCollection("books", BookMgd.class);
+        collection = loanABookDB.getCollection("books", Book.class);
     }
 
 
@@ -28,22 +28,22 @@ public class BookRepositoryImpl extends AbstractMongoRepository implements BookR
     }
 
     @Override
-    public void add(BookMgd book) {
+    public void add(Book book) {
         collection.insertOne(book);
     }
 
     @Override
-    public BookMgd findById(ObjectId id) {
+    public Book findById(ObjectId id) {
         return collection.find(Filters.eq("_id", id)).first();
     }
 
     @Override
-    public BookMgd findByTitle(String title) {
+    public Book findByTitle(String title) {
         return collection.find(Filters.eq("title", title)).first();
     }
 
     @Override
-    public List<BookMgd> findAll() {
+    public List<Book> findAll() {
         return collection.find().into(new ArrayList<>());
     }
 

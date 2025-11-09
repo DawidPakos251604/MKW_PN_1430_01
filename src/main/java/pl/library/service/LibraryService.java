@@ -6,8 +6,6 @@ import org.bson.types.ObjectId;
 import pl.library.entity.*;
 import pl.library.repository.*;
 
-import java.time.OffsetDateTime;
-
 public class LibraryService {
 
     private final BookRepository bookRepository;
@@ -20,8 +18,8 @@ public class LibraryService {
     }
 
     public void borrowBook(ObjectId borrowerId, ObjectId bookId) {
-        BorrowerMgd borrower = borrowerRepository.findById(borrowerId);
-        BookMgd book = bookRepository.findById(bookId);
+        Borrower borrower = borrowerRepository.findById(borrowerId);
+        Book book = bookRepository.findById(bookId);
 
         if (book == null) {
             throw new IllegalArgumentException("Nie znaleziono książki");
@@ -54,8 +52,8 @@ public class LibraryService {
     }
 
     public void returnBook(ObjectId borrowerId, ObjectId bookId) {
-        BorrowerMgd borrower = borrowerRepository.findById(borrowerId);
-        BookMgd book = bookRepository.findById(bookId);
+        Borrower borrower = borrowerRepository.findById(borrowerId);
+        Book book = bookRepository.findById(bookId);
 
         if (borrower == null) {
             throw new IllegalArgumentException("Nie znaleziono czytelnika");

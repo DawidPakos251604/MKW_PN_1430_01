@@ -7,7 +7,7 @@ import org.bson.types.ObjectId;
 
 import java.io.Serializable;
 
-public class BookMgd implements Serializable {
+public class Book implements Serializable {
 
     @BsonId
     @BsonProperty("_id")
@@ -20,7 +20,7 @@ public class BookMgd implements Serializable {
     private int available;
 
     @BsonCreator
-    public BookMgd(
+    public Book(
             @BsonProperty("_id") ObjectId id,
             @BsonProperty("title") String title,
             @BsonProperty("available") int available
@@ -30,7 +30,7 @@ public class BookMgd implements Serializable {
         this.available = available;
     }
 
-    public BookMgd(String title, int available) {
+    public Book(String title, int available) {
         this(null, title, available);
     }
 

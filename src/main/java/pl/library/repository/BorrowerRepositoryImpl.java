@@ -4,36 +4,35 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import org.bson.types.ObjectId;
-import pl.library.entity.BorrowerMgd;
+import pl.library.entity.Borrower;
 import pl.library.service.LibraryInitializer;
 
-import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 public class BorrowerRepositoryImpl extends AbstractMongoRepository implements BorrowerRepository {
 
-    private final MongoCollection<BorrowerMgd> collection;
+    private final MongoCollection<Borrower> collection;
 
     public BorrowerRepositoryImpl() {
         super();
         LibraryInitializer initializer = new LibraryInitializer(loanABookDB);
         initializer.createBorrowersCollection();
-        collection = loanABookDB.getCollection("borrowers", BorrowerMgd.class);
+        collection = loanABookDB.getCollection("borrowers", Borrower.class);
     }
 
     @Override
-    public void add(BorrowerMgd borrower) {
+    public void add(Borrower borrower) {
         collection.insertOne(borrower);
     }
 
     @Override
-    public BorrowerMgd findById(ObjectId id) {
+    public Borrower findById(ObjectId id) {
         return collection.find(Filters.eq("_id", id)).first();
     }
 
     @Override
-    public List<BorrowerMgd> findAll() {
+    public List<Borrower> findAll() {
         return collection.find().into(new ArrayList<>());
     }
 
