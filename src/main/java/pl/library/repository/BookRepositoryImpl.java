@@ -22,6 +22,9 @@ public class BookRepositoryImpl extends AbstractMongoRepository implements BookR
         collection = loanABookDB.getCollection("books", Book.class);
     }
 
+    public MongoCollection<Book> getMongoCollection(){
+        return collection;
+    }
 
     public MongoClient getMongoClient(){
         return mongoClient;

@@ -4,6 +4,7 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import org.bson.types.ObjectId;
+import pl.library.entity.Book;
 import pl.library.entity.Borrower;
 import pl.library.service.LibraryInitializer;
 
@@ -19,6 +20,10 @@ public class BorrowerRepositoryImpl extends AbstractMongoRepository implements B
         LibraryInitializer initializer = new LibraryInitializer(loanABookDB);
         initializer.createBorrowersCollection();
         collection = loanABookDB.getCollection("borrowers", Borrower.class);
+    }
+
+    public MongoCollection<Borrower> getMongoCollection(){
+        return collection;
     }
 
     @Override

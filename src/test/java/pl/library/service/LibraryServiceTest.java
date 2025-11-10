@@ -1,67 +1,57 @@
-//package pl.library.service;
-//
-//
-//import org.junit.jupiter.api.*;
-//import pl.library.entity.*;
-//import pl.library.repository.*;
-//
-//import static org.junit.jupiter.api.Assertions.*;
-//
-//public class LibraryServiceTest {
-//
-//    private static EntityManagerFactory emf;
-//    private EntityManager em;
-//    private LibraryService service;
-//
-//    private BookMgd book;
-//    private StudentMgd student;
-//    private ProfessorMgd professor;
-//
-//    private BookRepositoryImpl bookRepo;
-//    private BorrowerRepositoryImpl borrowerRepo;
-//    private LoanRepositoryImpl loanRepo;
-//
-//    @BeforeAll
-//    static void initFactory() {
-//        emf = Persistence.createEntityManagerFactory("LibraryBaseTest");
-//    }
-//
-//    @BeforeEach
-//    void setupData() {
-//        em = emf.createEntityManager();
-//        em.getTransaction().begin();
-//
-//        // repozytoria
-//        bookRepo = new BookRepositoryImpl();
-//        borrowerRepo = new BorrowerRepositoryImpl();
-//        loanRepo = new LoanRepositoryImpl();
-//        injectEntityManager(bookRepo, em);
-//        injectEntityManager(borrowerRepo, em);
-//        injectEntityManager(loanRepo, em);
-//
-//        service = new LibraryService(bookRepo, borrowerRepo, loanRepo);
-//
-//        book = new BookMgd("Clean Code");
-//        student = new StudentMgd("Jan", "Kowalski");
-//        professor = new ProfessorMgd("Anna", "Nowak");
-//
-//        em.persist(book);
-//        em.persist(student);
-//        em.persist(professor);
-//    }
-//
-//    @AfterEach
-//    void tearDown() {
-//        if (em.getTransaction().isActive()) {
-//            em.getTransaction().rollback();
-//        }
-//        em.close();
-//    }
-//
-//    @AfterAll
-//    static void closeFactory() {
-//        if (emf.isOpen()) emf.close();
-//    }
+package pl.library.service;
+
+
+import com.mongodb.client.MongoCollection;
+import org.bson.Document;
+import org.junit.jupiter.api.*;
+import pl.library.entity.*;
+import pl.library.repository.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+public class LibraryServiceTest {
+
+    private BookRepositoryImpl bookRepository;
+    private MongoCollection<Book> collectionBook;
+    private List<Book> backupDataBook;
+    private BorrowerRepositoryImpl borrowerRepository;
+    private MongoCollection<Borrower> collectionBorrower;
+    private List<Borrower> backupDataBorrower;
+
+    @BeforeAll
+    void setUp() {
+        //Zrobenie kopi danych przed testami, aby operować w testach na pustej bazie
+        bookRepository = new BookRepositoryImpl();
+        collectionBook = bookRepository.getMongoCollection();
+        backupDataBook = collectionBook.find().into(new ArrayList<>());
+        collectionBook.deleteMany(new Document());
+
+        borrowerRepository = new BorrowerRepositoryImpl();
+        collectionBorrower = borrowerRepository.getMongoCollection();
+        backupDataBorrower = collectionBorrower.find().into(new ArrayList<>());
+        collectionBorrower.deleteMany(new Document());
+    }
+
+    @AfterAll
+    void tearDown() {
+        //Przywrócenie po testach pierwotnego stanu bazy danych
+        collectionBook.deleteMany(new Document());
+        if (!backupDataBook.isEmpty()) {
+            collectionBook.insertMany(backupDataBook);
+        }
+        bookRepository.close();
+
+        collectionBorrower.deleteMany(new Document());
+        if (!backupDataBook.isEmpty()) {
+            collectionBorrower.insertMany(backupDataBorrower);
+        }
+        bookRepository.close();
+    }
+
 //
 //    private void injectEntityManager(Object repo, EntityManager em) {
 //        try {
@@ -134,4 +124,4 @@
 //                service.borrowBook(professor.getId(), b6.getId()));
 //        assertTrue(ex.getMessage().contains("Przekroczono limit"));
 //    }
-//}
+}
