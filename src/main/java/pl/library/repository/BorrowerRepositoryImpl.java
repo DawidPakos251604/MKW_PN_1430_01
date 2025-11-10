@@ -42,6 +42,16 @@ public class BorrowerRepositoryImpl extends AbstractMongoRepository implements B
     }
 
     @Override
+    public boolean hasBook(ObjectId id, ObjectId bookId) {
+        return collection.find(
+                Filters.and(
+                    Filters.eq("_id", id),
+                    Filters.eq("loans", bookId)
+                )
+        ).first() != null;
+    }
+
+    @Override
     public void delete(ObjectId id) {
         collection.deleteOne(Filters.eq("_id", id));
     }

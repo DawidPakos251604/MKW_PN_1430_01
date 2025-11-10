@@ -10,6 +10,7 @@ public interface BookRepository {
     Book findByTitle(String title);
     List<Book> findAll();
     Book findById(ObjectId id);
+    boolean isAvailable(ObjectId id);
     void delete(ObjectId id);
     void updateTitle(ObjectId id, String newTitle);
     void decreaseAvailable(ObjectId bookId);

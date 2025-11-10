@@ -108,12 +108,14 @@ public class BookRepositoryTest {
 
         Book bookBefore = bookRepository.findById(book.getId());
         assertNotNull(bookBefore);
+        assertTrue(bookRepository.isAvailable(book.getId()));
         assertEquals(0, bookBefore.isAvailable());
 
         bookRepository.increaseAvailable(book.getId());
 
         Book bookAfter = bookRepository.findById(book.getId());
         assertNotNull(bookAfter);
+        assertFalse(bookRepository.isAvailable(book.getId()));
         assertEquals(1, bookAfter.isAvailable());
     }
 
@@ -124,12 +126,14 @@ public class BookRepositoryTest {
 
         Book bookBefore = bookRepository.findById(book.getId());
         assertNotNull(bookBefore);
+        assertFalse(bookRepository.isAvailable(book.getId()));
         assertEquals(1, bookBefore.isAvailable());
 
         bookRepository.decreaseAvailable(book.getId());
 
         Book bookAfter = bookRepository.findById(book.getId());
         assertNotNull(bookAfter);
+        assertTrue(bookRepository.isAvailable(book.getId()));
         assertEquals(0, bookAfter.isAvailable());
     }
 

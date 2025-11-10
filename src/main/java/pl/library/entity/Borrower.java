@@ -64,6 +64,8 @@ public class Borrower extends AbstractEntity implements Serializable {
                 && this.getMaxBorrows() == ((Borrower) obj).getMaxBorrows();
     }
 
+    //public ObjectId getId() {return id;}
+
     public String getFirstname() {
         return firstname;
     }

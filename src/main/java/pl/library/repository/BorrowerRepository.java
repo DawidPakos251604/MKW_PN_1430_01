@@ -10,6 +10,7 @@ public interface BorrowerRepository {
     Borrower findById(ObjectId id);
     List<Borrower> findAll();
     void delete(ObjectId id);
+    boolean hasBook(ObjectId id, ObjectId bookId);
     void updateLastName(ObjectId id, String lastName);
     void addBorrowedBook(ObjectId id, ObjectId bookId);
     void removeBorrowedBook(ObjectId id, ObjectId bookId);

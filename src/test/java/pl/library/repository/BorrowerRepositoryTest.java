@@ -134,13 +134,16 @@ public class BorrowerRepositoryTest {
 
         Borrower borrowerBeforeAddBook = borrowerRepository.findById(borrowerStudent.getId());
         assertEquals(0, borrowerBeforeAddBook.getCurrentLoans().size());
+        assertFalse(borrowerRepository.hasBook(borrowerStudent.getId(), book.getId()));
+
         borrowerRepository.addBorrowedBook(borrowerStudent.getId(), book.getId());
         Borrower borrowerAfterAddBook = borrowerRepository.findById(borrowerStudent.getId());
         assertEquals(1, borrowerAfterAddBook.getCurrentLoans().size());
+        assertTrue(borrowerRepository.hasBook(borrowerStudent.getId(), book.getId()));
+
         borrowerRepository.removeBorrowedBook(borrowerStudent.getId(), book.getId());
         Borrower borrowerAfterRemoveBook = borrowerRepository.findById(borrowerStudent.getId());
         assertEquals(0, borrowerAfterRemoveBook.getCurrentLoans().size());
-
+        assertFalse(borrowerRepository.hasBook(borrowerStudent.getId(), book.getId()));
     }
-
 }

@@ -51,6 +51,15 @@ public class BookRepositoryImpl extends AbstractMongoRepository implements BookR
     }
 
     @Override
+    public boolean isAvailable(ObjectId id) {
+        return collection.find(
+            Filters.and(
+                Filters.eq("_id", id),
+                Filters.eq("available", 0)
+            )
+        ).first() != null;
+    }
+    @Override
     public void updateTitle(ObjectId id, String newTitle) {
         collection.updateOne(
                 Filters.eq("_id", id),
