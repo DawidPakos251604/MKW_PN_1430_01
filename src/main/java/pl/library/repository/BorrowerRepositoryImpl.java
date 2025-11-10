@@ -66,7 +66,7 @@ public class BorrowerRepositoryImpl extends AbstractMongoRepository implements B
     public void removeBorrowedBook(ObjectId borrowerId, ObjectId bookId) {
         collection.updateOne(
                 Filters.eq("_id", borrowerId),
-                Updates.pull("loans", Filters.eq("bookId", bookId))
+                Updates.pull("loans", bookId)
         );
     }
 }

@@ -14,12 +14,8 @@ import java.util.List;
 
 @Getter
 @Setter
-@NoArgsConstructor
+//@NoArgsConstructor
 public class Borrower extends AbstractEntity implements Serializable {
-
-//    @BsonId
-//    @BsonProperty("_id")
-//    private ObjectId id;
 
     @NotEmpty
     @BsonProperty("firstname")
@@ -67,8 +63,6 @@ public class Borrower extends AbstractEntity implements Serializable {
                 && this.getCurrentLoans() == ((Borrower) obj).getCurrentLoans()
                 && this.getMaxBorrows() == ((Borrower) obj).getMaxBorrows();
     }
-
-    //public ObjectId getId() {return id;}
 
     public String getFirstname() {
         return firstname;
