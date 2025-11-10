@@ -59,6 +59,15 @@ public class Borrower extends AbstractEntity implements Serializable {
             this.currentLoans = currentLoans;
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        return this.getId().equals(((Borrower) obj).getId())
+                && this.firstname.equals(((Borrower) obj).firstname)
+                && this.lastname.equals(((Borrower) obj).lastname)
+                && this.getCurrentLoans() == ((Borrower) obj).getCurrentLoans()
+                && this.getMaxBorrows() == ((Borrower) obj).getMaxBorrows();
+    }
+
     //public ObjectId getId() {return id;}
 
     public String getFirstname() {
