@@ -1,14 +1,14 @@
 package pl.library.repository;
 
 import org.bson.types.ObjectId;
-import pl.library.entity.BorrowerMgd;
+import pl.library.entity.Borrower;
 
 import java.util.List;
 
 public interface BorrowerRepository {
-    void add(BorrowerMgd borrower);
-    BorrowerMgd findById(ObjectId id);
-    List<BorrowerMgd> findAll();
+    void add(Borrower borrower);
+    Borrower findById(ObjectId id);
+    List<Borrower> findAll();
     void delete(ObjectId id);
     void updateLastName(ObjectId id, String lastName);
     void addBorrowedBook(ObjectId id, ObjectId bookId);

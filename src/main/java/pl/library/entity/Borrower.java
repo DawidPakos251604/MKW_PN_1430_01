@@ -1,20 +1,25 @@
 package pl.library.entity;
 
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import org.bson.codecs.pojo.annotations.BsonCreator;
-import org.bson.codecs.pojo.annotations.BsonId;
-import org.bson.codecs.pojo.annotations.BsonProperty;
+import org.bson.codecs.pojo.annotations.*;
 import org.bson.types.ObjectId;
 
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class BorrowerMgd  implements Serializable {
+@Getter
+@Setter
+@NoArgsConstructor
+public class Borrower extends AbstractEntity implements Serializable {
 
-    @BsonId
-    private ObjectId entityId;
+//    @BsonId
+//    @BsonProperty("_id")
+//    private ObjectId id;
 
     @NotEmpty
     @BsonProperty("firstname")
@@ -29,22 +34,24 @@ public abstract class BorrowerMgd  implements Serializable {
 
     @NotNull
     @BsonProperty("borrowertype")
-    private Type borrowerType;
+    private BorrowerType borrowerType;
 
-    public enum Type {
-        STUDENT,
-        PROFESSOR
+    public Borrower(String firstname, String lastname, BorrowerType borrowerType) {
+        super(new ObjectId());
+        this.firstname = firstname;
+        this.lastname = lastname;
+        this.borrowerType = borrowerType;
     }
 
     @BsonCreator
-    public BorrowerMgd(
-            @BsonProperty("_id") ObjectId entityId,
+    public Borrower(
+            @BsonProperty("_id") ObjectId id,
             @BsonProperty("firstname") String firstname,
             @BsonProperty("lastname") String lastname,
-            @BsonProperty("borrowertype") Type borrowerType,
+            @BsonProperty("borrowertype") BorrowerType borrowerType,
             @BsonProperty("loans") List<ObjectId> currentLoans
     ) {
-        this.entityId = (entityId != null) ? entityId : new ObjectId();
+        super(id = (id != null) ? id : new ObjectId());
         this.firstname = firstname;
         this.lastname = lastname;
         this.borrowerType = borrowerType;
@@ -52,7 +59,7 @@ public abstract class BorrowerMgd  implements Serializable {
             this.currentLoans = currentLoans;
     }
 
-    public ObjectId getId() {return entityId;}
+    //public ObjectId getId() {return id;}
 
     public String getFirstname() {
         return firstname;
@@ -66,9 +73,12 @@ public abstract class BorrowerMgd  implements Serializable {
         return currentLoans;
     }
 
-    public Type getBorrowerType() {
+    public BorrowerType getBorrowerType() {
         return borrowerType;
     }
 
-    public abstract int getMaxBorrows();
+    @BsonIgnore
+    public int getMaxBorrows() {
+        return borrowerType.getMaxBorrows();
+    }
 }

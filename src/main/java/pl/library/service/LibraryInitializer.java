@@ -6,6 +6,8 @@ import com.mongodb.client.model.ValidationAction;
 import com.mongodb.client.model.ValidationOptions;
 import org.bson.Document;
 
+import java.util.ArrayList;
+
 public class LibraryInitializer {
 
     private final MongoDatabase db;
@@ -53,58 +55,30 @@ public class LibraryInitializer {
     public void createBorrowersCollection() {
         ValidationOptions borrowerValidation = new ValidationOptions().validator(
                 Document.parse("""
-                        {
-                          $jsonSchema: {
-                             "bsonType": "object",
-                             "required": ["_id", "firstname", "lastname", "borrowertype", "loans"],
-                             "properties": {
-                               "_id": {
-                                 "bsonType": "objectId"
-                               },
-                               "firstname": {
-                                bsonType: "string",
-                                minLength: 1,
-                                maxLength: 20,
-                                description: "firstname is required and must be a string"
-                              },
-                               "lastname": {
-                                bsonType: "string",
-                                minLength: 1,
-                                maxLength: 20,
-                                description: "lastname is required and must be a string"
-                              },
-                               "borrowertype": {
-                                 "bsonType": "string",
-                                 "enum": ["STUDENT", "PROFESSOR"]
-                               },
-                               "loans": {
-                                 "bsonType": "array",
-                                 "items": {
-                                   "bsonType": "objectId"
-                                 }
-                               }
-                             },
-                             "oneOf": [
-                               {
+                             {
+                               "$jsonSchema": {
+                                 "bsonType": "object",
+                                 "required": ["_id", "firstname", "lastname", "borrowertype", "loans"],
                                  "properties": {
-                                   "borrowertype": { "enum": ["STUDENT"] },
+                                   "_id": { "bsonType": "objectId" },
+                                   "firstname": { "bsonType": "string", "minLength": 1, "maxLength": 20 },
+                                   "lastname": { "bsonType": "string", "minLength": 1, "maxLength": 20 },
+                                   "borrowertype": {
+                                     "bsonType": "object",
+                                     "required": ["_t", "max_borrows"],
+                                     "properties": {
+                                       "_t": { "bsonType": "string" },
+                                       "max_borrows": { "bsonType": "int", "minimum": 1 }
+                                     }
+                                   },
                                    "loans": {
-                                     "maxItems": 3
-                                   }
-                                 }
-                               },
-                               {
-                                 "properties": {
-                                   "borrowertype": { "enum": ["PROFESSOR"] },
-                                   "loans": {
-                                     "maxItems": 5
+                                     "bsonType": "array",
+                                     "items": { "bsonType": "objectId" }
                                    }
                                  }
                                }
-                             ]
-                           }
-                        }
-                        """)
+                             }
+                            """)
         ).validationAction(ValidationAction.ERROR);
 
         CreateCollectionOptions options = new CreateCollectionOptions().validationOptions(borrowerValidation);
@@ -114,8 +88,10 @@ public class LibraryInitializer {
         }
     }
 
-    // pomocnicza metoda do sprawdzenia, czy kolekcja już istnieje
     private boolean collectionExists(String name) {
-        return db.listCollectionNames().into(new java.util.ArrayList<>()).contains(name);
+        return db.listCollectionNames()
+                .into(new ArrayList<>())
+                .stream()
+                .anyMatch(n -> n != null && n.equals(name));
     }
 }

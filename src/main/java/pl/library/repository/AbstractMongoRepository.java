@@ -8,6 +8,11 @@ import org.bson.UuidRepresentation;
 import org.bson.codecs.configuration.*;
 import org.bson.codecs.pojo.Conventions;
 import org.bson.codecs.pojo.PojoCodecProvider;
+import pl.library.codec.BorrowerTypeCodec;
+import pl.library.entity.Borrower;
+import pl.library.entity.BorrowerType;
+import pl.library.entity.Professor;
+import pl.library.entity.Student;
 
 import java.util.List;
 
@@ -16,17 +21,16 @@ abstract class AbstractMongoRepository implements AutoCloseable {
             "mongodb://mongodb1:27017,mongodb2:27018,mongodb3:27019/?replicaSet=replica_set_single");
     private MongoCredential credential = MongoCredential.createCredential(
             "admin", "admin", "adminpassword".toCharArray());
-    protected static final CodecRegistry pojoCodecRegistry = CodecRegistries.fromRegistries(
-            MongoClientSettings.getDefaultCodecRegistry(),
+    private CodecRegistry pojoCodecRegistry = CodecRegistries.fromRegistries(
+            CodecRegistries.fromCodecs(new BorrowerTypeCodec()),
             CodecRegistries.fromProviders(
                     PojoCodecProvider.builder()
-                            .conventions(List.of(Conventions.ANNOTATION_CONVENTION))
                             .automatic(true)
+                            .register(Student.class, Professor.class, Borrower.class)
+                            .conventions(List.of(Conventions.ANNOTATION_CONVENTION))
                             .build()
             )
     );
-
-
     protected MongoClient mongoClient;
     protected MongoDatabase loanABookDB;
 
@@ -39,12 +43,13 @@ abstract class AbstractMongoRepository implements AutoCloseable {
                 .credential(credential)
                 .applyConnectionString(connectionString)
                 .uuidRepresentation(UuidRepresentation.STANDARD)
-                .codecRegistry(CodecRegistries.fromRegistries(
+                .build();
+        mongoClient = MongoClients.create(settings);
+        loanABookDB = mongoClient.getDatabase("loanbook")
+                .withCodecRegistry(CodecRegistries.fromRegistries(
                         MongoClientSettings.getDefaultCodecRegistry(),
                         pojoCodecRegistry
-                )).build();
-        mongoClient = MongoClients.create(settings);
-        loanABookDB = mongoClient.getDatabase("loanbook");
+                ));
     }
 
     @Override
