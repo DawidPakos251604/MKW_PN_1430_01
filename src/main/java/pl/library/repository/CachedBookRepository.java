@@ -93,4 +93,11 @@ public class CachedBookRepository implements BookRepository {
     public void invalidateCache(ObjectId id) {
         cacheUtils.invalidate("book:" + id.toHexString());
     }
+
+    public void clearAllCache() {
+        List<Book> books = delegate.findAll();
+        for (Book book : books) {
+            invalidateCache(book.getId());
+        }
+    }
 }
