@@ -93,9 +93,19 @@ services:
       };
       rs.initiate(rsconf);
       '
+  redis-stack:
+    image: redis/redis-stack:latest
+    volumes:
+      - redis-stack-data:/bitnami/redis/data
+    ports:
+      - "8001:8001"   # RedisInsight
+      - "6379:6379"   # Redis
+    networks:
+      - redisnet
 
 networks:
   mongonet: { }
+  redisnet: { }
 volumes:
   mongo-db-data-1:
   mongo-configdb-data-1:
@@ -103,3 +113,5 @@ volumes:
   mongo-configdb-data-2:
   mongo-db-data-3:
   mongo-configdb-data-3:
+  redis-stack-data:
+    driver: local
