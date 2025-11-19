@@ -28,7 +28,7 @@ public class Main {
                 new CachedBorrowerRepository(borrowerRepo, cacheUtils, ttl);
 
         // --- Serwis ---
-        LibraryService libraryService = new LibraryService(bookRepo, borrowerRepo);
+        LibraryService libraryService = new LibraryService(cachedBookRepo, cachedBorrowerRepo);
 
         // --- Dodaj czytelników ---
         BorrowerType student = new Student();
@@ -37,26 +37,20 @@ public class Main {
         Borrower borrower1 = new Borrower("Anna", "Kowalska", student);
         Borrower borrower2 = new Borrower("Jan", "Nowak", professor);
 
-        borrowerRepo.add(borrower1);
-        borrowerRepo.add(borrower2);
+        cachedBorrowerRepo.add(borrower1);
+        cachedBorrowerRepo.add(borrower2);
 
         // --- Dodaj książki ---
         Book book1 = new Book("Wiedźmin: Ostatnie życzenie", 0);
         Book book2 = new Book("Dune", 1);
-        bookRepo.add(book1);
-        bookRepo.add(book2);
+        cachedBookRepo.add(book1);
+        cachedBookRepo.add(book2);
 
         System.out.println("\n--- SPRAWDZANIE CACHE (Redis) ---");
 
-        // --- Pierwsze odczytanie -> MongoDB ---
-        long start1 = System.nanoTime();
-        Book b1 = bookRepo.findById(book1.getId());
-        long end1 = System.nanoTime();
-        System.out.println("Pierwsze findById (Mongo): " + (end1 - start1) / 1_000_000 + " ms");
-
         // --- Drugie odczytanie -> Redis Cache ---
         long start2 = System.nanoTime();
-        Book b2 = bookRepo.findById(book1.getId());
+        Book b2 = cachedBookRepo.findById(book1.getId());
         long end2 = System.nanoTime();
         System.out.println("Drugie findById (Redis cache): " + (end2 - start2) / 1_000_000 + " ms");
 
@@ -64,7 +58,7 @@ public class Main {
 
         // --- Stan przed wypożyczeniem ---
         System.out.println("\nKsiążki:");
-        for (Book b : bookRepo.findAll()) {
+        for (Book b : cachedBookRepo.findAll()) {
             System.out.println("- " + b.getTitle() + " (available=" + b.isAvailable() + ")");
         }
 
