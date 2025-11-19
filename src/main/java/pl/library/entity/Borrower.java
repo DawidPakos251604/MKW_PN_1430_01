@@ -1,5 +1,10 @@
 package pl.library.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -7,6 +12,8 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import org.bson.codecs.pojo.annotations.*;
 import org.bson.types.ObjectId;
+import pl.library.Serializer.ObjectIdDeserializer;
+import pl.library.Serializer.ObjectIdSerializer;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -14,7 +21,7 @@ import java.util.List;
 
 @Getter
 @Setter
-//@NoArgsConstructor
+@NoArgsConstructor
 public class Borrower extends AbstractEntity implements Serializable {
 
     @NotEmpty
@@ -25,11 +32,22 @@ public class Borrower extends AbstractEntity implements Serializable {
     @BsonProperty("lastname")
     private String lastname;
 
+    @JsonSerialize(contentUsing = ObjectIdSerializer.class)
+    @JsonDeserialize(contentUsing = ObjectIdDeserializer.class)
     @BsonProperty("loans")
     private List<ObjectId> currentLoans = new ArrayList<>();
 
     @NotNull
     @BsonProperty("borrowertype")
+    @JsonTypeInfo(
+            use = JsonTypeInfo.Id.NAME,
+            include = JsonTypeInfo.As.PROPERTY,
+            property = "type"
+    )
+    @JsonSubTypes({
+            @JsonSubTypes.Type(value = Professor.class, name = "PROFESSOR"),
+            @JsonSubTypes.Type(value = Student.class, name = "STUDENT")
+    })
     private BorrowerType borrowerType;
 
     public Borrower(String firstname, String lastname, BorrowerType borrowerType) {
@@ -82,6 +100,7 @@ public class Borrower extends AbstractEntity implements Serializable {
         return borrowerType;
     }
 
+    @JsonIgnore
     @BsonIgnore
     public int getMaxBorrows() {
         return borrowerType.getMaxBorrows();

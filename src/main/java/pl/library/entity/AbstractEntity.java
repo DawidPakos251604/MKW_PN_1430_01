@@ -1,5 +1,7 @@
 package pl.library.entity;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
@@ -21,12 +23,13 @@ public abstract class AbstractEntity {
     @JsonDeserialize(using = ObjectIdDeserializer.class)
     private ObjectId id;
 
-
-    public AbstractEntity(ObjectId id) {
-        this.id = id;
+    @JsonCreator
+    public AbstractEntity(@JsonProperty("_id") ObjectId id) {
+        this.id = id != null ? id : new ObjectId();
     }
 
     public ObjectId getId() {
         return id;
     }
 }
+

@@ -68,8 +68,11 @@ public class Main {
         System.out.println("Wypożyczono!");
 
         // --- Stan po wypożyczeniu ---
-        Borrower borrowerAfter = borrowerRepo.findById(borrower1.getId());
+        cachedBorrowerRepo.findById(borrower1.getId());
+        cachedBorrowerRepo.findById(borrower1.getId());
+        Borrower borrowerAfter = cachedBorrowerRepo.findById(borrower1.getId());
         System.out.println("\nCzytelnik ma wypożyczone: " + borrowerAfter.getCurrentLoans());
+
 
         // --- Zwrot ---
         System.out.println("\nZwracanie książki...");
