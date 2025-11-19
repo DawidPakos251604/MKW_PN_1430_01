@@ -87,4 +87,11 @@ public class CachedBorrowerRepository implements BorrowerRepository {
     public void invalidateCache(ObjectId id) {
         cacheUtils.invalidate("borrower:" + id.toHexString());
     }
+
+    public void clearAllCache() {
+        List<Borrower> borrowers = delegate.findAll();
+        for (Borrower borrower : borrowers) {
+            invalidateCache(borrower.getId());
+        }
+    }
 }
