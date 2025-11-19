@@ -29,12 +29,12 @@
 
     <repositories>
         <repository>
-            <id>mongodb-repo</id>
-            <url>https://repo.mongodb.org/maven2/</url>
-        </repository>
-        <repository>
             <id>central</id>
             <url>https://repo.maven.apache.org/maven2/</url>
+        </repository>
+        <repository>
+            <id>mongodb-repo</id>
+            <url>https://repo.mongodb.org/maven2/</url>
         </repository>
     </repositories>
     <build>
@@ -104,6 +104,17 @@
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
             <version>2.15.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjdk.jmh</groupId>
+            <artifactId>jmh-core</artifactId>
+            <version>1.37</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjdk.jmh</groupId>
+            <artifactId>jmh-generator-annprocess</artifactId>
+            <version>1.37</version>
+            <scope>provided</scope>
         </dependency>
 
     </dependencies>
