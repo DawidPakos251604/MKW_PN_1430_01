@@ -5,6 +5,7 @@ import pl.library.cache.CacheUtils;
 import pl.library.entity.Borrower;
 
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 
 public class CachedBorrowerRepository implements BorrowerRepository {
@@ -44,6 +45,18 @@ public class CachedBorrowerRepository implements BorrowerRepository {
 
     @Override
     public boolean hasBook(ObjectId id, ObjectId bookId) {
+        String key = "borrower:" + id.toHexString();
+        Borrower borrower = cacheUtils.get(key, Borrower.class).orElse(null);
+        if (borrower != null) {
+            if(Arrays.asList(borrower.getCurrentLoans()).contains(bookId)) {
+                return true;
+            }
+            return false;
+        }
+        borrower = delegate.findById(id);
+        if (borrower != null) {
+            cacheUtils.put(key, borrower, ttl);
+        }
         return delegate.hasBook(id, bookId);
     }
 
@@ -73,9 +86,5 @@ public class CachedBorrowerRepository implements BorrowerRepository {
 
     public void invalidateCache(ObjectId id) {
         cacheUtils.invalidate("borrower:" + id.toHexString());
-    }
-
-    public BorrowerRepository getDelegate() {
-        return delegate;
     }
 }

@@ -53,11 +53,20 @@ public class CachedBookRepository implements BookRepository {
 
     @Override
     public List<Book> findAll() {
-        return delegate.findAll(); // opcjonalnie możesz cache’ować całą listę
+        return delegate.findAll();
     }
 
     @Override
     public boolean isAvailable(ObjectId id) {
+        String key = "book:" + id.toHexString();
+        Book book = cacheUtils.get(key, Book.class).orElse(null);
+        if (book != null) {
+            return book.isAvailable() == 1;
+        }
+        book = delegate.findById(id);
+        if (book != null) {
+            cacheUtils.put(key, book, ttl);
+        }
         return delegate.isAvailable(id);
     }
 
