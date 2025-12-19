@@ -1,6 +1,6 @@
 services:
   cassandra1:
-    image: docker.io/bitnami/cassandra:5.0
+    image: cassandra:5.0
     hostname: cassandra1
     ports:
       - 7000:7000
@@ -8,8 +8,7 @@ services:
     volumes:
       - cassandra1_data:/bitnami
     networks:
-      cassandranet:
-        ipv4_address: 10.0.0.10
+      - cassandranet
     environment:
       - CASSANDRA_LISTEN_ADDRESS=cassandra1
       - CASSANDRA_BROADCAST_ADDRESS=cassandra1
@@ -28,7 +27,7 @@ services:
       timeout: 10s
       retries: 5
   cassandra2:
-    image: docker.io/bitnami/cassandra:5.0
+    image: cassandra:5.0
     hostname: cassandra2
     ports:
       - 7001:7000
@@ -36,8 +35,7 @@ services:
     volumes:
       - cassandra2_data:/bitnami
     networks:
-      cassandranet:
-        ipv4_address: 10.0.0.20
+      - cassandranet
     environment:
       - CASSANDRA_LISTEN_ADDRESS=cassandra2
       - CASSANDRA_BROADCAST_ADDRESS=cassandra2
@@ -58,11 +56,14 @@ services:
 
 volumes:
   cassandra1_data:
+    driver: local
   cassandra2_data:
+    driver: local
 
 networks:
   cassandranet:
     driver: bridge
     ipam:
+      driver: default
       config:
-        - subnet: 10.0.0.0/8
+        - subnet: 172.24.0.0/16
