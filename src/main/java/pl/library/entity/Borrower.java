@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Borrower implements Serializable {
+public class Borrower {
 
     private Long id;
 
@@ -20,15 +20,6 @@ public class Borrower implements Serializable {
         this.firstname = firstname;
         this.lastname = lastname;
         this.borrowerType = borrowerType;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        return this.getId().equals(((Borrower) obj).getId())
-                && this.firstname.equals(((Borrower) obj).firstname)
-                && this.lastname.equals(((Borrower) obj).lastname)
-                && this.getCurrentLoans() == ((Borrower) obj).getCurrentLoans()
-                && this.getMaxBorrows() == ((Borrower) obj).getMaxBorrows();
     }
 
     public Long getId() {

@@ -1,30 +1,24 @@
 package pl.library.entity;
 
-import java.io.Serializable;
+import java.util.UUID;
 
-public class Book implements Serializable {
+public class Book {
 
-    private Long id;
+    private UUID bookId;
 
     private String title;
 
     private int available;
 
-    @Override
-    public boolean equals(Object obj) {
-        return this.id.equals(((Book) obj).id)
-                && this.title.equals(((Book) obj).title)
-                && this.available == ((Book) obj).available;
-    }
+    public Book() {}
 
-    public Book(String title, int available) {
+    public Book(UUID bookId, String title, int available) {
+        this.bookId = bookId;
         this.title = title;
-        this.available = 0;
+        this.available = available;
     }
 
-    public Long getId() {
-        return id;
-    }
+    public UUID getBookId() { return bookId; }
 
     public String getTitle() {
         return title;

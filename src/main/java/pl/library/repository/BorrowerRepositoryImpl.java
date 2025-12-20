@@ -1,54 +1,52 @@
-package pl.library.repository;
-
-import pl.library.entity.Borrower;
-
-import java.util.ArrayList;
-import java.util.List;
-
-public class BorrowerRepositoryImpl implements BorrowerRepository {
-
-
-    public BorrowerRepositoryImpl() {
-
-    }
-
-    @Override
-    public void add(Borrower borrower) {
-
-    }
+//package pl.library.repository;
 //
-//    @Override
-//    public Borrower findById(ObjectId id) {
-//        return null;
-//    }
+//import pl.library.entity.Borrower;
+//import pl.library.repository.dao.BorrowerRepository;
 //
-//    @Override
-//    public List<Borrower> findAll() {
-//        return List.of();
-//    }
+//public class BorrowerRepositoryImpl implements BorrowerRepository {
 //
-//    @Override
-//    public void delete(ObjectId id) {
+//
+//    public BorrowerRepositoryImpl() {
 //
 //    }
 //
 //    @Override
-//    public boolean hasBook(ObjectId id, ObjectId bookId) {
-//        return false;
-//    }
-//
-//    @Override
-//    public void updateLastName(ObjectId id, String lastName) {
+//    public void add(Borrower borrower) {
 //
 //    }
-//
-//    @Override
-//    public void addBorrowedBook(ObjectId id, ObjectId bookId) {
-//
-//    }
-//
-//    @Override
-//    public void removeBorrowedBook(ObjectId id, ObjectId bookId) {
-//
-//    }
-}
+////
+////    @Override
+////    public Borrower findById(ObjectId id) {
+////        return null;
+////    }
+////
+////    @Override
+////    public List<Borrower> findAll() {
+////        return List.of();
+////    }
+////
+////    @Override
+////    public void delete(ObjectId id) {
+////
+////    }
+////
+////    @Override
+////    public boolean hasBook(ObjectId id, ObjectId bookId) {
+////        return false;
+////    }
+////
+////    @Override
+////    public void updateLastName(ObjectId id, String lastName) {
+////
+////    }
+////
+////    @Override
+////    public void addBorrowedBook(ObjectId id, ObjectId bookId) {
+////
+////    }
+////
+////    @Override
+////    public void removeBorrowedBook(ObjectId id, ObjectId bookId) {
+////
+////    }
+//}
