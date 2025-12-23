@@ -1,29 +1,43 @@
 package pl.library.entity;
 
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
+import com.datastax.oss.driver.api.mapper.annotations.CqlName;
+import com.datastax.oss.driver.api.mapper.annotations.Entity;
+import com.datastax.oss.driver.api.mapper.annotations.PartitionKey;
+import com.datastax.oss.driver.api.mapper.annotations.PropertyStrategy;
+import com.datastax.oss.driver.api.mapper.entity.naming.GetterStyle;
+import java.util.UUID;
 
+import pl.library.consts.CassandraConsts;
+
+@Entity(defaultKeyspace = CassandraConsts.DEFAULT_NAMESPACE)
+@CqlName(CassandraConsts.BORROWER_TABLE_NAME)
+@PropertyStrategy(mutable = false, getterStyle = GetterStyle.JAVABEANS)
 public class Borrower {
 
-    private Long id;
+    @PartitionKey
+    @CqlName(CassandraConsts.BORROWER_ID_NAME)
+    private UUID borrowerId;
 
+    @CqlName(CassandraConsts.BORROWER_FIRSTNAME_NAME)
     private String firstname;
 
+    @CqlName(CassandraConsts.BORROWER_LASTNAME_NAME)
     private String lastname;
 
-    private List<Object> currentLoans = new ArrayList<>();
+    @CqlName(CassandraConsts.BORROWER_TYPE_NAME)
+    private String discriminator;
 
-    private BorrowerType borrowerType;
+    public Borrower() {}
 
-    public Borrower(String firstname, String lastname, BorrowerType borrowerType) {
+    public Borrower(UUID borrowerId, String firstname, String lastname, String discriminator) {
+        this.borrowerId = borrowerId;
         this.firstname = firstname;
         this.lastname = lastname;
-        this.borrowerType = borrowerType;
+        this.discriminator = discriminator;
     }
 
-    public Long getId() {
-        return id;
+    public UUID getBorrowerId() {
+        return borrowerId;
     }
 
     public String getFirstname() {
@@ -34,15 +48,7 @@ public class Borrower {
         return lastname;
     }
 
-    public List<Object> getCurrentLoans() {
-        return currentLoans;
-    }
-
-    public BorrowerType getBorrowerType() {
-        return borrowerType;
-    }
-
-    public int getMaxBorrows() {
-        return borrowerType.getMaxBorrows();
+    public String getDiscriminator() {
+        return discriminator;
     }
 }
