@@ -70,8 +70,8 @@ public abstract class AbstractCassandraRepository implements AutoCloseable {
                 try {
                     // Połączenie tymczasowe z oboma węzłami bez keyspace
                     CqlSession tempSession = CqlSession.builder()
-                            .addContactPoint(new InetSocketAddress("cassandra1", 9042))
-                            .addContactPoint(new InetSocketAddress("cassandra2", 9043))
+                            .addContactPoint(new InetSocketAddress("127.0.0.1", 9042))
+                            .addContactPoint(new InetSocketAddress("127.0.0.1", 9043))
                             .withLocalDatacenter("dc1")
                             .withAuthCredentials("admin", "admin")
                             .build();
