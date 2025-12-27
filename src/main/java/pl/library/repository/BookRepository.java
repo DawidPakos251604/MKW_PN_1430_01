@@ -39,6 +39,9 @@ public class BookRepository extends AbstractCassandraRepository {
 
     private void createTables() {
 
+        SimpleStatement dropTableBook = SchemaBuilder.dropTable(CassandraConsts.BOOK_TABLE_NAME_CQL).ifExists().build();
+        session.execute(dropTableBook);
+
         SimpleStatement createBookTable = SchemaBuilder.createTable(CassandraConsts.BOOK_TABLE_NAME_CQL)
                 .ifNotExists()
                 .withPartitionKey(CassandraConsts.BOOK_ID_NAME_CQL, DataTypes.UUID)

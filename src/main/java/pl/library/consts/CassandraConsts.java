@@ -45,19 +45,19 @@ public class CassandraConsts {
     public static final CqlIdentifier LOANS_BY_BOOK_TABLE_NAME_CQL = CqlIdentifier.fromCql("loans_by_book");
 
     public static final String LOAN_BY_BOOK_ID_NAME = "loan_by_book_id";
-    public static final CqlIdentifier LOAN_BY_BOOK_ID_CQL = CqlIdentifier.fromCql("loan_by_book_id");
+    public static final CqlIdentifier LOAN_BY_BOOK_ID_NAME_CQL = CqlIdentifier.fromCql("loan_by_book_id");
 
     public static final String LOAN_ID_NAME = "loan_id";
-    public static final CqlIdentifier LOAN_ID_CQL = CqlIdentifier.fromCql("loan_id");
+    public static final CqlIdentifier LOAN_ID_NAME_CQL = CqlIdentifier.fromCql("loan_id");
 
     //LoansByBorrower section
     public static final String LOANS_BY_BORROWER_TABLE_NAME = "loans_by_borrower";
-    public static final CqlIdentifier LOANS_BY_BORROWER_TABLE_CQL = CqlIdentifier.fromCql("loans_by_borrower");
+    public static final CqlIdentifier LOANS_BY_BORROWER_TABLE_NAME_CQL = CqlIdentifier.fromCql("loans_by_borrower");
 
     public static final String LOAN_BY_BORROWER_ID_NAME = "loans_by_borrower_id";
-    public static final CqlIdentifier LOAN_BY_BORROWER_ID_CQL = CqlIdentifier.fromCql("loans_by_borrower_id");
+    public static final CqlIdentifier LOAN_BY_BORROWER_ID_NAME_CQL = CqlIdentifier.fromCql("loans_by_borrower_id");
 
     public static final String LOAN_BY_BORROWER_BOOKS_NAME = "loans_by_borrower_books";
-    public static final CqlIdentifier LOAN_BY_BORROWER_BOOKS_CQL = CqlIdentifier.fromCql("loans_by_borrower_books");
+    public static final CqlIdentifier LOAN_BY_BORROWER_BOOKS_NAME_CQL = CqlIdentifier.fromCql("loans_by_borrower_books");
 
 }

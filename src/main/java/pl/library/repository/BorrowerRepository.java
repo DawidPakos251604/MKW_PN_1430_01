@@ -42,6 +42,9 @@ public class BorrowerRepository extends AbstractCassandraRepository {
 
     private void createTables() {
 
+        SimpleStatement dropTableBorrower = SchemaBuilder.dropTable(CassandraConsts.BORROWER_TABLE_NAME_CQL).ifExists().build();
+        session.execute(dropTableBorrower);
+
         SimpleStatement createBorrowerTable = SchemaBuilder.createTable(CassandraConsts.BORROWER_TABLE_NAME_CQL)
                 .ifNotExists()
                 .withPartitionKey(CassandraConsts.BORROWER_ID_NAME_CQL, DataTypes.UUID)
@@ -67,7 +70,7 @@ public class BorrowerRepository extends AbstractCassandraRepository {
         try {
             BorrowerMapper borrowerMapper = new BorrowerMapperBuilder(session).build();
             BorrowerDao borrowerDao = borrowerMapper.borrowerDao();
-            borrowerDao.insert(borrower);
+            borrowerDao.delete(borrower);
         } catch (Exception e) {
             logger.error(e);
         }
