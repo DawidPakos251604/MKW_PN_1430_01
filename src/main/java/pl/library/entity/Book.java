@@ -40,7 +40,7 @@ public class Book {
         return title;
     }
 
-    public int isAvailable() {
+    public int getAvailable() {
         return available;
     }
 }

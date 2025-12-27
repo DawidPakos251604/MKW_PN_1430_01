@@ -10,8 +10,8 @@ import pl.library.repository.dao.BookDao;
 public interface BookMapper {
 
     @DaoFactory
-    BookDao borrowerDao(@DaoKeyspace String keyspace, @DaoTable String table);
+    BookDao bookDao(@DaoKeyspace String keyspace, @DaoTable String table);
 
     @DaoFactory
-    BookDao borrowerDao();
+    BookDao bookDao();
 }

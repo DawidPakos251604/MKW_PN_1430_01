@@ -1,24 +1,23 @@
 package pl.library.repository.dao;
 
 import com.datastax.oss.driver.api.core.PagingIterable;
-import com.datastax.oss.driver.api.mapper.annotations.Delete;
-import com.datastax.oss.driver.api.mapper.annotations.Insert;
-import com.datastax.oss.driver.api.mapper.annotations.Select;
-import com.datastax.oss.driver.api.mapper.annotations.StatementAttributes;
+import com.datastax.oss.driver.api.mapper.annotations.*;
+import pl.library.entity.LoansByBook;
 
 import java.util.UUID;
 
+@Dao
 public interface LoansByBookDao {
 
     @StatementAttributes(consistencyLevel = "QUORUM")
     @Insert
-    void insert(LoansByBookDao loan);
+    void insert(LoansByBook loan);
 
-//    @StatementAttributes(consistencyLevel = "QUORUM")
-//    @Select
-//    LoansByBookDao find(UUID bookUUID, UUID borrowerUUID);
+    @StatementAttributes(consistencyLevel = "QUORUM")
+    @Select
+    LoansByBook find(UUID bookUUID, UUID borrowerUUID);
 
     @StatementAttributes(consistencyLevel = "QUORUM")
     @Delete
-    void delete(LoansByBookDao loan);
+    void delete(LoansByBook loan);
 }
