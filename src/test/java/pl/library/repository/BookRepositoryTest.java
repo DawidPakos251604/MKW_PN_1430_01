@@ -78,4 +78,24 @@ public class BookRepositoryTest {
         bookRepository.deleteBook(book1);
         bookRepository.deleteBook(book2);
     }
+
+    @Test
+    void testBookDocumentStructure() {
+        UUID id = UUID.randomUUID();
+        Book book = new Book(id, "Structure Test", 10);
+        bookRepository.insertBook(book);
+
+        var session = AbstractCassandraRepository.getDatabase();
+        var row = session.execute(
+                "SELECT * FROM book WHERE book_id = " + id
+        ).one();
+
+        assertNotNull(row);
+        assertEquals(id, row.getUuid("book_id"));
+        assertEquals("Structure Test", row.getString("title"));
+        assertEquals(10, row.getInt("available"));
+
+        bookRepository.deleteBook(book);
+    }
+
 }

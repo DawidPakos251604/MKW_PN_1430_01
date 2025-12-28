@@ -85,4 +85,36 @@ public class LoansRepositoryTest {
         LoansByBorrower deleted = loansByBorrowerRepository.findLoan(borrowerId, loanId);
         assertNull(deleted);
     }
+
+    @Test
+    void testLoansDenormalizationConsistency() {
+        UUID bookId = UUID.randomUUID();
+        UUID borrowerId = UUID.randomUUID();
+        UUID loanId = UUID.randomUUID();
+
+        LoansByBook byBook = new LoansByBook(bookId, loanId, borrowerId);
+
+        Map<String, UUID> bookMap = Map.of("bookId", bookId);
+        LoansByBorrower byBorrower =
+                new LoansByBorrower(borrowerId, loanId, List.of(bookMap));
+
+        loansByBookRepository.insertLoan(byBook);
+        loansByBorrowerRepository.insertLoan(byBorrower);
+
+        LoansByBook fetchedByBook =
+                loansByBookRepository.findLoan(bookId, loanId);
+        LoansByBorrower fetchedByBorrower =
+                loansByBorrowerRepository.findLoan(borrowerId, loanId);
+
+        assertNotNull(fetchedByBook);
+        assertNotNull(fetchedByBorrower);
+
+        assertEquals(
+                fetchedByBook.getBorrowerId(),
+                fetchedByBorrower.getBorrowerUUID()
+        );
+
+        loansByBookRepository.deleteLoan(fetchedByBook);
+        loansByBorrowerRepository.deleteLoan(fetchedByBorrower);
+    }
 }

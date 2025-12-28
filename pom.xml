@@ -21,10 +21,6 @@
         </developer>
     </developers>
 
-    <properties>
-
-    </properties>
-
     <repositories>
         <repository>
             <id>central</id>

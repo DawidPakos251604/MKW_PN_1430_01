@@ -78,4 +78,22 @@ public class BorrowerRepositoryTest {
         borrowerRepository.deleteBorrower(p1);
         borrowerRepository.deleteBorrower(p2);
     }
+
+    @Test
+    void testBorrowerTypeMapping() {
+        UUID id = UUID.randomUUID();
+        Professor professor = new Professor(id, "Adam", "Nowak");
+
+        borrowerRepository.insertBorrower(professor);
+
+        Borrower fromDb = borrowerRepository.findById(id);
+        assertNotNull(fromDb);
+
+        assertEquals("Adam", fromDb.getFirstname());
+        assertEquals("Nowak", fromDb.getLastname());
+        assertEquals("professor", fromDb.getDiscriminator());
+
+        borrowerRepository.deleteBorrower(fromDb);
+    }
+
 }
