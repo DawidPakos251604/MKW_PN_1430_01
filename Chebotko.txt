@@ -1,26 +1,26 @@
 BOOK
 ────────────────────────────
-PK  book_id : UUID
-    title   : TEXT
-    available : INT
+bookId          UUID        K
+title           TEXT
+available       INT
 
 
 BORROWER
 ────────────────────────────
-PK  borrower_id : UUID
-    firstname   : TEXT
-    lastname    : TEXT
-    borrower_type : TEXT
+borrowerId          UUID    K
+firstname           TEXT
+lastname            TEXT
+borrowerType        TEXT
 
 
 LOANS_BY_BOOK
 ────────────────────────────────────
-PK  loan_by_book_id : UUID   (book_id)
-CK  loan_id         : UUID
-    borrower_id     : UUID
+bookId              UUID    K
+loanId              UUID    C↑
+borrowerId          UUID
 
 LOANS_BY_BORROWER
 ────────────────────────────────────────────
-PK  borrower_id : UUID
-CK  loan_id     : UUID
-    loans_by_borrower_books : LIST<MAP<TEXT, UUID>>
+borrowerUUID            UUID    K
+id                      UUID    C↑
+booksUUID               LIST<MAP<TEXT, UUID>>
