@@ -4,20 +4,23 @@ import com.mongodb.MongoCommandException;
 import com.mongodb.client.*;
 import org.bson.types.ObjectId;
 import pl.library.entity.*;
+import pl.library.kafka.KafkaProducerService;
 import pl.library.repository.*;
 
 public class LibraryService {
 
     private final BookRepository bookRepository;
     private final BorrowerRepository borrowerRepository;
+    private final KafkaProducerService producer;
 
     public LibraryService(BookRepository bookRepository,
-                          BorrowerRepository borrowerRepository) {
+                          BorrowerRepository borrowerRepository, KafkaProducerService producer) {
         this.bookRepository = bookRepository;
         this.borrowerRepository = borrowerRepository;
+        this.producer = producer;
     }
 
-    public void borrowBook(ObjectId borrowerId, ObjectId bookId) {
+    public void borrowBook(ObjectId borrowerId, ObjectId bookId, String libraryName) {
         Borrower borrower = borrowerRepository.findById(borrowerId);
         Book book = bookRepository.findById(bookId);
 
@@ -49,6 +52,10 @@ public class LibraryService {
         } catch (MongoCommandException e) {
             throw new IllegalStateException("Nie udało się wypożyczyć książki");
         }
+
+        Loan loan = new Loan(bookId, borrowerId, libraryName);
+
+        producer.sendEvent(loan);
     }
 
     public void returnBook(ObjectId borrowerId, ObjectId bookId) {
