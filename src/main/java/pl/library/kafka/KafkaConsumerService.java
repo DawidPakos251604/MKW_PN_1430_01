@@ -28,6 +28,18 @@ public class KafkaConsumerService {
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
+    // ---- TWORZENIE TEMATU ----
+    public static void createTopic(String topic) throws Exception {
+        Properties props = new Properties();
+        props.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, BOOTSTRAP);
+
+        try (Admin admin = Admin.create(props)) {
+            NewTopic newTopic = new NewTopic(topic, 3, (short) 3);
+            admin.createTopics(List.of(newTopic)).all().get();
+            System.out.println("Topic created: " + topic);
+        }
+    }
+
     public static void consume(String topic) {
         Properties config = new Properties();
         config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, BOOTSTRAP);
@@ -50,7 +62,7 @@ public class KafkaConsumerService {
                 );
 
         MongoCollection<Document> collection =
-                mongoClient.getDatabase("analytics")
+                mongoClient.getDatabase("loanbook")
                         .getCollection("borrow_events");
 
         while (consumer.assignment().isEmpty()) {
