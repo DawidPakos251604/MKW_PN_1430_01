@@ -20,7 +20,7 @@ public class KafkaProducerService {
 
         Properties props = new Properties();
         props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,
-                "kafka1:9192,kafka2:9292,kafka3:9392");
+                "localhost:9092,localhost:9094,localhost:9096");
         props.put(ProducerConfig.CLIENT_ID_CONFIG, "library-producer");
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG,
                 StringSerializer.class.getName());

@@ -19,10 +19,8 @@ public class KafkaConsumerService {
 
     private static final List<KafkaConsumer<String, String>> consumerGroup = new ArrayList<>();
     private static final String BOOTSTRAP =
-            "kafka1:9192,kafka2:9292,kafka3:9392";
+            "localhost:9092,localhost:9094,localhost:9096";
     private static final String GROUP_ID = "borrower-group";
-    private static String topicName;
-
     private static final ObjectMapper mapper = new ObjectMapper();
 
     static {
@@ -30,20 +28,7 @@ public class KafkaConsumerService {
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
-    // ---- TWORZENIE TEMATU ----
-    public static void createTopic(String topic) throws Exception {
-        Properties props = new Properties();
-        props.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, BOOTSTRAP);
-
-        try (Admin admin = Admin.create(props)) {
-            NewTopic newTopic = new NewTopic(topic, 3, (short) 3);
-            admin.createTopics(List.of(newTopic)).all().get();
-            System.out.println("Topic created: " + topic);
-        }
-    }
-
-    // ---- INIT GRUPY ----
-    public static void initConsumerGroup() {
+    public static void consume(String topic) {
         Properties config = new Properties();
         config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, BOOTSTRAP);
         config.put(ConsumerConfig.GROUP_ID_CONFIG, GROUP_ID);
@@ -54,53 +39,44 @@ public class KafkaConsumerService {
         config.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
         config.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
 
-        for (int i = 0; i < 2; i++) {
-            KafkaConsumer<String, String> consumer =
-                    new KafkaConsumer<>(config);
-            consumer.subscribe(List.of(topicName));
-            consumerGroup.add(consumer);
-        }
-    }
+        KafkaConsumer<String, String> consumer =
+                new KafkaConsumer<>(config);
 
-    private static void consume(KafkaConsumer<String, String> consumer) {
-        MongoClient mongoClient = MongoClients.create("mongodb://localhost:27017");
+        consumer.subscribe(List.of(topic));
+
+        MongoClient mongoClient =
+                MongoClients.create(
+                        "mongodb://admin:adminpassword@localhost:27017/loanbook?authSource=admin"
+                );
+
         MongoCollection<Document> collection =
                 mongoClient.getDatabase("analytics")
                         .getCollection("borrow_events");
 
-        consumer.poll(0);
-        System.out.println("Assigned partitions: " + consumer.assignment());
-
-        Duration timeout = Duration.of(100, ChronoUnit.MILLIS);
+        while (consumer.assignment().isEmpty()) {
+            consumer.poll(Duration.ofMillis(100));
+        }
+        System.out.println(
+                "Consumer " + Thread.currentThread().getName()
+                + " | Assigned partitions: " + consumer.assignment()
+        );
 
         while (true) {
             ConsumerRecords<String, String> records =
-                    consumer.poll(timeout);
+                    consumer.poll(Duration.ofMillis(500));
 
             for (ConsumerRecord<String, String> record : records) {
-                try {
-                    Loan event =
-                            mapper.readValue(record.value(), Loan.class);
-                    collection.insertOne(Document.parse(record.value()));
-                    System.out.println("Saved event: " + event.getLoanId());
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
+                collection.insertOne(Document.parse(record.value()));
+                System.out.println(
+                        "Consumed from partition "
+                                + record.partition()
+                );
             }
 
             if (!records.isEmpty()) {
-                consumer.commitSync(); // EXACTLY ONCE
+                consumer.commitSync();
             }
         }
     }
 
-    public static void consumeByGroup(String topic) throws Exception {
-        topicName = topic;
-        initConsumerGroup();
-
-        ExecutorService executor = Executors.newFixedThreadPool(2);
-        for (KafkaConsumer<String, String> consumer : consumerGroup) {
-            executor.execute(() -> consume(consumer));
-        }
-    }
 }

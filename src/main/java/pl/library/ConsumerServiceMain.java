@@ -1,24 +1,19 @@
 package pl.library;
 
-import pl.library.entity.*;
 import pl.library.kafka.KafkaConsumerService;
 
 public class ConsumerServiceMain {
     public static void main(String[] args) throws Exception {
-        String topic = "purchase-topic-created";
-        KafkaConsumerService.createTopic(topic);
+        String topic = "wypozyczenia";
+        //linijka odkomentowywana tylko raz po uruchomieniu dockera
+        //KafkaConsumerService.createTopic(topic);
 
-        Runnable consumerTask = () -> {
-            try {
-                KafkaConsumerService.consumeByGroup(topic);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        };
+        new Thread(() ->
+                KafkaConsumerService.consume(topic)
+        ).start();
 
-        Thread t1 = new Thread(consumerTask);
-        Thread t2 = new Thread(consumerTask);
-        t1.start();
-        t2.start();
+        new Thread(() ->
+                KafkaConsumerService.consume(topic)
+        ).start();
     }
 }
